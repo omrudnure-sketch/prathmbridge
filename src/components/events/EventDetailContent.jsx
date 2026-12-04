@@ -18,7 +18,6 @@ import {
   Mail,
   MapPin,
   ShieldCheck,
-  Sparkles,
   Trophy,
   Users,
   X,
@@ -121,8 +120,8 @@ export function EventDetailContent({ event, isAdminPreview = false }) {
         </div>
       )}
 
-      {/* Hero Header */}
-      <div className="space-y-6">
+      {/* Breadcrumb Back Link + Unified Main Grid */}
+      <div className="space-y-5">
         {!isAdminPreview && (
           <Link
             to="/events"
@@ -133,191 +132,88 @@ export function EventDetailContent({ event, isAdminPreview = false }) {
           </Link>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.85fr] lg:items-start">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] px-3 py-1 font-display text-xs font-bold uppercase tracking-[0.1em] text-[var(--pb-eyebrow)]">
-                {event.category}
-              </span>
-              <span className="rounded-full border border-[var(--pb-border)] bg-[var(--pb-card)] px-3 py-1 font-display text-xs font-semibold text-[var(--pb-ink)]">
-                {event.eventMode}
-              </span>
-              <EventStatusBadge status={event.status} />
-              {event.isFeatured && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--pb-brand-border)] bg-[var(--pb-brand-tint)] px-2.5 py-0.5 font-display text-xs font-semibold text-[var(--pb-brand-text)]">
-                  <Sparkles className="h-3 w-3" />
-                  Featured
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+          {/* Left Column: Header + Full Description + Detailed Sections */}
+          <div className="min-w-0 space-y-6 lg:col-span-7 xl:col-span-8">
+            <header className="space-y-4">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                <span className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-[var(--pb-eyebrow)]">
+                  {[
+                    event.category,
+                    event.eventMode,
+                    event.isFeatured ? 'Featured' : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </span>
-              )}
-            </div>
-
-            <h1 className="mt-4 break-words font-display text-3xl font-bold tracking-tight text-[var(--pb-ink)] sm:text-4xl">
-              {event.title}
-            </h1>
-
-            <p className="mt-3 text-base leading-relaxed text-[var(--pb-muted)]">
-              {event.shortDescription}
-            </p>
-
-            {/* Primary CTA */}
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              {regState.isOpen ? (
-                <a
-                  href={event.registrationUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#111318] px-6 py-3 font-display text-sm font-semibold text-white shadow-sm transition hover:bg-[#262b36]"
-                >
-                  Register Now
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              ) : (
-                <span className="inline-flex items-center gap-2 rounded-full border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] px-5 py-2.5 font-display text-sm font-semibold text-[var(--pb-muted)]">
-                  {regState.label}
+                <span aria-hidden="true" className="text-xs text-[var(--pb-border)]">
+                  /
                 </span>
-              )}
-
-              {deadlineLabel && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800">
-                  <Clock className="h-3.5 w-3.5" />
-                  Registration deadline: {deadlineLabel}
-                </span>
-              )}
-            </div>
-
-            {event.technologies?.length > 0 && (
-              <div className="mt-6 flex flex-wrap gap-2">
-                {event.technologies.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--pb-ink)]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Right Key Details Card */}
-          <div
-            style={{ boxShadow: 'var(--pb-card-shadow)' }}
-            className="rounded-3xl border border-[var(--pb-border)] bg-[var(--pb-card)] p-5 sm:p-6"
-          >
-            {event.bannerUrl && (
-              <div className="mb-5 overflow-hidden rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-card-subtle)]">
-                <img
-                  src={event.bannerUrl}
-                  alt={`${event.title} banner`}
-                  decoding="async"
-                  className="aspect-[16/9] w-full object-cover"
+                <EventStatusBadge
+                  status={event.status}
+                  className="rounded-md px-2 py-0.5 text-[11px]"
                 />
               </div>
-            )}
 
-            <h2 className="font-display text-sm font-bold uppercase tracking-[0.1em] text-[var(--pb-eyebrow)]">
-              Event Snapshot
-            </h2>
+              <h1 className="break-words font-display text-3xl font-bold tracking-tight text-[var(--pb-ink)] sm:text-4xl">
+                {event.title}
+              </h1>
 
-            <dl className="mt-4 space-y-3 text-sm">
-              <div className="flex items-start gap-3">
-                <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
-                <div className="min-w-0 flex-1">
-                  <dt className="text-xs text-[var(--pb-muted)]">Dates</dt>
-                  <dd className="break-words font-medium text-[var(--pb-ink)]">{dateLabel}</dd>
-                </div>
+              {event.shortDescription && (
+                <p className="text-base leading-relaxed text-[var(--pb-muted)]">
+                  {event.shortDescription}
+                </p>
+              )}
+
+              {/* Primary CTA + Deadline */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-1">
+                {regState.isOpen ? (
+                  <a
+                    href={event.registrationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#111318] px-6 py-3 font-display text-sm font-semibold text-white shadow-sm transition hover:bg-[#262b36]"
+                  >
+                    Register Now
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                ) : (
+                  <span className="inline-flex items-center gap-2 rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] px-4 py-2.5 font-display text-sm font-semibold text-[var(--pb-muted)]">
+                    {regState.label}
+                  </span>
+                )}
+
+                {deadlineLabel && (
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
+                    <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Registration deadline: {deadlineLabel}</span>
+                  </p>
+                )}
               </div>
 
-              {timeLabel && (
-                <div className="flex items-start gap-3">
-                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <dt className="text-xs text-[var(--pb-muted)]">Schedule Time</dt>
-                    <dd className="break-words font-medium text-[var(--pb-ink)]">{timeLabel}</dd>
-                  </div>
+              {event.technologies?.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {event.technologies.map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-md border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--pb-ink)]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
                 </div>
               )}
+            </header>
 
-              {(event.venue || event.eventMode !== 'Online') && (
-                <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <dt className="text-xs text-[var(--pb-muted)]">Venue</dt>
-                    <dd className="break-words font-medium text-[var(--pb-ink)]">
-                      {event.venue || 'To be announced'}
-                    </dd>
-                  </div>
-                </div>
-              )}
-
-              {event.onlineDetails && (
-                <div className="flex items-start gap-3">
-                  <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <dt className="text-xs text-[var(--pb-muted)]">Online / Access Details</dt>
-                    <dd className="break-all font-medium text-[var(--pb-ink)]">
-                      {event.onlineDetails}
-                    </dd>
-                  </div>
-                </div>
-              )}
-
-              {event.eligibility && (
-                <div className="flex items-start gap-3">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <dt className="text-xs text-[var(--pb-muted)]">Eligibility</dt>
-                    <dd className="break-words font-medium text-[var(--pb-ink)]">{event.eligibility}</dd>
-                  </div>
-                </div>
-              )}
-
-              {event.teamSize && (
-                <div className="flex items-start gap-3">
-                  <Users className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <dt className="text-xs text-[var(--pb-muted)]">Team Size</dt>
-                    <dd className="break-words font-medium text-[var(--pb-ink)]">{event.teamSize}</dd>
-                  </div>
-                </div>
-              )}
-
-              {event.organiser && (
-                <div className="flex items-start gap-3">
-                  <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <dt className="text-xs text-[var(--pb-muted)]">Organiser</dt>
-                    <dd className="break-words font-medium text-[var(--pb-ink)]">{event.organiser}</dd>
-                  </div>
-                </div>
-              )}
-
-              {event.contactInformation && (
-                <div className="flex items-start gap-3">
-                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <dt className="text-xs text-[var(--pb-muted)]">Contact</dt>
-                    <dd className="break-all font-medium text-[var(--pb-ink)]">
-                      {event.contactInformation}
-                    </dd>
-                  </div>
-                </div>
-              )}
-            </dl>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content Sections */}
-      <div className="grid gap-8 lg:grid-cols-3">
-        <div className="space-y-8 lg:col-span-2">
-          {/* Overview */}
-          <section className="rounded-3xl border border-[var(--pb-border)] bg-[var(--pb-card)] p-6 sm:p-8">
-            <h2 className="font-display text-xl font-bold text-[var(--pb-ink)]">
-              About This Event
-            </h2>
-            <TextParagraphs text={event.description} className="mt-4" />
-          </section>
+            {/* Full Description (immediately visible alongside Event Snapshot) */}
+            {event.description && (
+              <section className="rounded-3xl border border-[var(--pb-border)] bg-[var(--pb-card)] p-6 sm:p-8">
+                <h2 className="font-display text-xl font-bold text-[var(--pb-ink)]">
+                  About This Event
+                </h2>
+                <TextParagraphs text={event.description} className="mt-3.5" />
+              </section>
+            )}
 
           {/* Schedule */}
           {event.schedule?.length > 0 && (
@@ -553,81 +449,163 @@ export function EventDetailContent({ event, isAdminPreview = false }) {
               </div>
             </section>
           )}
-        </div>
-
-        {/* Right Sticky Registration & Important Info Rail */}
-        <aside className="space-y-5 lg:sticky lg:top-24">
-          <div className="rounded-3xl border border-[var(--pb-border)] bg-[var(--pb-card)] p-6">
-            <h2 className="font-display text-base font-bold text-[var(--pb-ink)]">
-              Important Participation Details
-            </h2>
-            <ul className="mt-4 space-y-3 text-xs leading-relaxed text-[var(--pb-muted)]">
-              <li className="flex items-start gap-2.5">
-                <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" />
-                <span>
-                  <strong className="text-[var(--pb-ink)]">Dates:</strong> {dateLabel}
-                </span>
-              </li>
-              {deadlineLabel && (
-                <li className="flex items-start gap-2.5">
-                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                  <span>
-                    <strong className="text-[var(--pb-ink)]">Deadline:</strong> {deadlineLabel}
-                  </span>
-                </li>
-              )}
-              <li className="flex items-start gap-2.5">
-                <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" />
-                <span>
-                  <strong className="text-[var(--pb-ink)]">Format:</strong> {event.eventMode}
-                </span>
-              </li>
-              {event.eligibility && (
-                <li className="flex items-start gap-2.5">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" />
-                  <span>
-                    <strong className="text-[var(--pb-ink)]">Eligibility:</strong>{' '}
-                    {event.eligibility}
-                  </span>
-                </li>
-              )}
-            </ul>
-
-            <div className="mt-5">
-              {regState.isOpen ? (
-                <a
-                  href={event.registrationUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#111318] px-5 py-3 font-display text-sm font-semibold text-white transition hover:bg-[#262b36]"
-                >
-                  Register Now
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              ) : (
-                <Button disabled variant="secondary" className="w-full rounded-full opacity-80">
-                  {regState.label}
-                </Button>
-              )}
-            </div>
           </div>
 
-          {!isAdminPreview && (
-            <div className="rounded-3xl border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] p-6">
-              <p className="font-display text-sm font-bold text-[var(--pb-ink)]">
-                Need help or team clarifications?
-              </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--pb-muted)]">
-                {event.contactInformation
-                  ? `Reach the event team directly: ${event.contactInformation}`
-                  : 'Questions about participation? Connect with our student team.'}
-              </p>
-              <Button to="/contact" variant="secondary" size="sm" className="mt-4 w-full rounded-full">
-                Contact PrathmBridge
-              </Button>
+          {/* Right Sticky Event Snapshot & Participation Rail */}
+          <aside className="space-y-5 lg:col-span-5 lg:sticky lg:top-24 xl:col-span-4">
+            <div
+              style={{ boxShadow: 'var(--pb-card-shadow)' }}
+              className="rounded-3xl border border-[var(--pb-border)] bg-[var(--pb-card)] p-5 sm:p-6"
+            >
+              {event.bannerUrl && (
+                <div className="mb-5 overflow-hidden rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-card-subtle)]">
+                  <img
+                    src={event.bannerUrl}
+                    alt={`${event.title} banner`}
+                    width={640}
+                    height={360}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    className="aspect-[16/9] w-full object-cover"
+                  />
+                </div>
+              )}
+
+              <h2 className="font-display text-xs font-bold uppercase tracking-[0.12em] text-[var(--pb-eyebrow)]">
+                Event Snapshot
+              </h2>
+
+              <dl className="mt-4 space-y-3 text-sm">
+                <div className="flex items-start gap-3">
+                  <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <dt className="text-xs text-[var(--pb-muted)]">Dates</dt>
+                    <dd className="break-words font-medium text-[var(--pb-ink)]">{dateLabel}</dd>
+                  </div>
+                </div>
+
+                {timeLabel && (
+                  <div className="flex items-start gap-3">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <dt className="text-xs text-[var(--pb-muted)]">Schedule Time</dt>
+                      <dd className="break-words font-medium text-[var(--pb-ink)]">{timeLabel}</dd>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex items-start gap-3">
+                  <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <dt className="text-xs text-[var(--pb-muted)]">Format</dt>
+                    <dd className="break-words font-medium text-[var(--pb-ink)]">{event.eventMode}</dd>
+                  </div>
+                </div>
+
+                {(event.venue || event.eventMode !== 'Online') && (
+                  <div className="flex items-start gap-3">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <dt className="text-xs text-[var(--pb-muted)]">Venue</dt>
+                      <dd className="break-words font-medium text-[var(--pb-ink)]">
+                        {event.venue || 'To be announced'}
+                      </dd>
+                    </div>
+                  </div>
+                )}
+
+                {event.onlineDetails && (
+                  <div className="flex items-start gap-3">
+                    <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <dt className="text-xs text-[var(--pb-muted)]">Online / Access Details</dt>
+                      <dd className="break-all font-medium text-[var(--pb-ink)]">
+                        {event.onlineDetails}
+                      </dd>
+                    </div>
+                  </div>
+                )}
+
+                {event.eligibility && (
+                  <div className="flex items-start gap-3">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <dt className="text-xs text-[var(--pb-muted)]">Eligibility</dt>
+                      <dd className="break-words font-medium text-[var(--pb-ink)]">{event.eligibility}</dd>
+                    </div>
+                  </div>
+                )}
+
+                {event.teamSize && (
+                  <div className="flex items-start gap-3">
+                    <Users className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <dt className="text-xs text-[var(--pb-muted)]">Team Size</dt>
+                      <dd className="break-words font-medium text-[var(--pb-ink)]">{event.teamSize}</dd>
+                    </div>
+                  </div>
+                )}
+
+                {event.organiser && (
+                  <div className="flex items-start gap-3">
+                    <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <dt className="text-xs text-[var(--pb-muted)]">Organiser</dt>
+                      <dd className="break-words font-medium text-[var(--pb-ink)]">{event.organiser}</dd>
+                    </div>
+                  </div>
+                )}
+
+                {event.contactInformation && (
+                  <div className="flex items-start gap-3">
+                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <dt className="text-xs text-[var(--pb-muted)]">Contact</dt>
+                      <dd className="break-all font-medium text-[var(--pb-ink)]">
+                        {event.contactInformation}
+                      </dd>
+                    </div>
+                  </div>
+                )}
+              </dl>
+
+              <div className="mt-5 border-t border-[var(--pb-border)] pt-4">
+                {regState.isOpen ? (
+                  <a
+                    href={event.registrationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#111318] px-5 py-3 font-display text-sm font-semibold text-white transition hover:bg-[#262b36]"
+                  >
+                    Register Now
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                ) : (
+                  <Button disabled variant="secondary" className="w-full rounded-full opacity-80">
+                    {regState.label}
+                  </Button>
+                )}
+              </div>
             </div>
-          )}
-        </aside>
+
+            {!isAdminPreview && (
+              <div className="rounded-3xl border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] p-6">
+                <p className="font-display text-sm font-bold text-[var(--pb-ink)]">
+                  Need help or team clarifications?
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--pb-muted)]">
+                  {event.contactInformation
+                    ? `Reach the event team directly: ${event.contactInformation}`
+                    : 'Questions about participation? Connect with our student team.'}
+                </p>
+                <Button to="/contact" variant="secondary" size="sm" className="mt-4 w-full rounded-full">
+                  Contact PrathmBridge
+                </Button>
+              </div>
+            )}
+          </aside>
+        </div>
       </div>
 
       {/* Lightbox Modal */}
