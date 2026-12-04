@@ -3,6 +3,31 @@ import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
 import { AppContent } from './App.jsx'
 import { getAllIndexableRoutes } from './data/seo.js'
+import About from './pages/About.jsx'
+import Courses from './pages/Courses.jsx'
+import CourseDetail from './pages/CourseDetail.jsx'
+import Events from './pages/Events.jsx'
+import EventDetail from './pages/EventDetail.jsx'
+import Placements from './pages/Placements.jsx'
+import Apply from './pages/Apply.jsx'
+import Contact from './pages/Contact.jsx'
+import PrivacyPolicy from './pages/PrivacyPolicy.jsx'
+import Licenses from './pages/Licenses.jsx'
+import NotFound from './pages/NotFound.jsx'
+
+const SERVER_PAGES = {
+  About,
+  Courses,
+  CourseDetail,
+  Events,
+  EventDetail,
+  Placements,
+  Apply,
+  Contact,
+  PrivacyPolicy,
+  Licenses,
+  NotFound,
+}
 
 export { getAllIndexableRoutes }
 
@@ -23,7 +48,13 @@ export function renderRoute(
     createElement(
       StaticRouter,
       { location: url },
-      createElement(AppContent, { onResolveSeo, siteUrl, initialCourses, initialEvents })
+      createElement(AppContent, {
+        onResolveSeo,
+        siteUrl,
+        initialCourses,
+        initialEvents,
+        serverPages: SERVER_PAGES,
+      })
     )
   )
 

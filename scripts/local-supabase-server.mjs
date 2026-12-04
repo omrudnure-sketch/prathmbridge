@@ -15,7 +15,10 @@ const BUCKET_DIRS = {
   'course-images': COURSE_IMAGES_DIR,
   'event-images': EVENT_IMAGES_DIR,
 }
-const SEED_SQL_PATH = path.join(SUPABASE_DIR, 'migrations', '202612020005_seed_courses.sql')
+const COURSE_SEED_PATHS = [
+  path.join(SUPABASE_DIR, 'migrations', '202612020005_seed_courses.sql'),
+  path.join(SUPABASE_DIR, 'migrations', '202612040008_add_aiml_course.sql'),
+]
 
 const PORT = Number(process.env.LOCAL_SUPABASE_PORT || 54321)
 const HOST = process.env.LOCAL_SUPABASE_HOST || '127.0.0.1'
@@ -447,14 +450,10 @@ function parseSqlLiterals(line) {
 }
 
 function seedCoursesFromMigration() {
-  const countRow = db.prepare('SELECT COUNT(*) AS cnt FROM courses').get()
-  if ((countRow?.cnt || 0) > 0) return
-
-  if (!fs.existsSync(SEED_SQL_PATH)) return
-  const sql = fs.readFileSync(SEED_SQL_PATH, 'utf8')
-  const blocks = sql.split(/INSERT INTO public\.courses\s*\(/i).slice(1)
-  const now = new Date().toISOString()
-
+  const existingCourseStmt = db.prepare('SELECT id FROM courses WHERE slug = ?')
+  const existingModuleCountStmt = db.prepare(
+    'SELECT COUNT(*) AS cnt FROM course_modules WHERE course_id = ?'
+  )
   const insertCourse = db.prepare(`
     INSERT INTO courses (
       id, title, slug, short_description, full_description, category,
@@ -468,56 +467,79 @@ function seedCoursesFromMigration() {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `)
 
-  for (const block of blocks) {
-    const valMatch = block.match(/VALUES\s*\(([\s\S]*?)\)\s*ON CONFLICT/i)
-    if (!valMatch) continue
-    const courseArgs = parseSqlLiterals(valMatch[1])
-    if (courseArgs.length < 14) continue
+  for (const seedPath of COURSE_SEED_PATHS) {
+    if (!fs.existsSync(seedPath)) continue
+    const sql = fs.readFileSync(seedPath, 'utf8')
+    const blocks = sql.split(/INSERT INTO public\.courses\s*\(/i).slice(1)
+    const now = new Date().toISOString()
 
-    const courseId = crypto.randomUUID()
-    insertCourse.run(
-      courseId,
-      courseArgs[0],
-      courseArgs[1],
-      courseArgs[2],
-      courseArgs[3],
-      courseArgs[4],
-      courseArgs[5],
-      courseArgs[6],
-      courseArgs[7],
-      courseArgs[8],
-      JSON.stringify(courseArgs[9] || []),
-      typeof courseArgs[10] === 'string' ? courseArgs[10] : JSON.stringify(courseArgs[10] || {}),
-      courseArgs[11] ? 1 : 0,
-      courseArgs[12] || 'published',
-      Number(courseArgs[13] || 0),
-      now,
-      now
-    )
+    for (const block of blocks) {
+      const valMatch = block.match(/VALUES\s*\(([\s\S]*?)\)\s*ON CONFLICT/i)
+      if (!valMatch) continue
+      const courseArgs = parseSqlLiterals(valMatch[1])
+      if (courseArgs.length < 14) continue
 
-    const modMatch = block.match(
-      /INSERT INTO public\.course_modules[\s\S]*?VALUES\s*([\s\S]*?);\s*END IF;/i
-    )
-    if (modMatch) {
-      const modLines = modMatch[1]
-        .split('\n')
-        .map((l) => l.trim())
-        .filter((l) => l.startsWith('(v_course_id,'))
+      const slug = String(courseArgs[1] || '').trim()
+      if (!slug) continue
 
-      for (const line of modLines) {
-        const cleaned = line.replace(/^\(v_course_id,\s*/, '').replace(/\)[,;]?$/, '')
-        const modArgs = parseSqlLiterals(cleaned)
-        if (modArgs.length < 5) continue
-        insertModule.run(
-          crypto.randomUUID(),
+      const existingRow = existingCourseStmt.get(slug)
+      const courseId = existingRow?.id || crypto.randomUUID()
+
+      if (!existingRow) {
+        insertCourse.run(
           courseId,
-          modArgs[0],
-          modArgs[1],
-          typeof modArgs[2] === 'string' ? modArgs[2] : JSON.stringify(modArgs[2] || []),
-          typeof modArgs[3] === 'string' ? modArgs[3] : JSON.stringify(modArgs[3] || {}),
-          Number(modArgs[4] || 1),
+          courseArgs[0],
+          slug,
+          courseArgs[2],
+          courseArgs[3],
+          courseArgs[4],
+          courseArgs[5],
+          courseArgs[6],
+          courseArgs[7],
+          courseArgs[8],
+          JSON.stringify(courseArgs[9] || []),
+          typeof courseArgs[10] === 'string'
+            ? courseArgs[10]
+            : JSON.stringify(courseArgs[10] || {}),
+          courseArgs[11] ? 1 : 0,
+          courseArgs[12] || 'published',
+          Number(courseArgs[13] || 0),
+          now,
           now
         )
+      }
+
+      const modCountRow = existingModuleCountStmt.get(courseId)
+      if ((modCountRow?.cnt || 0) > 0) continue
+
+      const modMatch = block.match(
+        /INSERT INTO public\.course_modules[\s\S]*?VALUES\s*([\s\S]*?);\s*END IF;/i
+      )
+      if (modMatch) {
+        const modLines = []
+        const rawModBody = modMatch[1]
+        const tupleChunks = rawModBody.split(/\(\s*v_course_id\s*,/i).slice(1)
+
+        for (const chunk of tupleChunks) {
+          const cleaned = chunk.trim().replace(/\)[,;]?$/, '')
+          const modArgs = parseSqlLiterals(cleaned)
+          if (modArgs.length >= 5) {
+            modLines.push(modArgs)
+          }
+        }
+
+        for (const modArgs of modLines) {
+          insertModule.run(
+            crypto.randomUUID(),
+            courseId,
+            modArgs[0],
+            modArgs[1],
+            typeof modArgs[2] === 'string' ? modArgs[2] : JSON.stringify(modArgs[2] || []),
+            typeof modArgs[3] === 'string' ? modArgs[3] : JSON.stringify(modArgs[3] || {}),
+            Number(modArgs[4] || 1),
+            now
+          )
+        }
       }
     }
   }

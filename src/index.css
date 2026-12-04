@@ -1,8 +1,26 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  src: local("Arial"), local("Segoe UI"), local("Helvetica Neue");
+  ascent-override: 99%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 105%;
+}
+
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("Segoe UI"), local("Helvetica Neue");
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  size-adjust: 107%;
+}
+
 @theme {
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-canvas: #f7f8fa;
@@ -51,7 +69,6 @@
     font-family: var(--font-sans);
     color: var(--pb-ink);
     background-color: var(--pb-canvas);
-    transition: background-color 0.45s ease, color 0.45s ease;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -64,7 +81,6 @@
     overflow-x: clip;
     background-color: var(--pb-canvas);
     color: var(--pb-ink);
-    transition: background-color 0.45s ease, color 0.45s ease;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -150,10 +166,10 @@
    Cursor-Tracking Glassmorphism Pill Navigation
    -------------------------------------------------- */
 .glass-pill-track {
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.84);
   border: 1px solid rgba(226, 232, 240, 0.9);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   box-shadow:
     0 8px 30px -12px rgba(17, 19, 24, 0.08),
     inset 0 1px 1px rgba(255, 255, 255, 0.95);
@@ -163,11 +179,9 @@
   background: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.98) 0%,
-    rgba(241, 245, 249, 0.9) 100%
+    rgba(241, 245, 249, 0.92) 100%
   );
   border: 1px solid rgba(203, 213, 225, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   box-shadow:
     0 4px 14px -4px rgba(17, 19, 24, 0.1),
     inset 0 1px 1px rgba(255, 255, 255, 1);

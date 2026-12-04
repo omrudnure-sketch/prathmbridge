@@ -33,6 +33,30 @@ export function getSupabaseClient() {
 }
 
 /**
+ * Returns an isolated non-persisted Supabase Auth client for verifying a user's
+ * current password without altering the active browser session or triggering auth listeners.
+ */
+export function createEphemeralSupabaseClient() {
+  if (typeof window === 'undefined' || !isSupabaseConfigured) {
+    return null
+  }
+
+  return createClient(rawUrl, rawPublishableKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: 'pb-reauth-ephemeral',
+      storage: {
+        getItem: () => null,
+        setItem: () => {},
+        removeItem: () => {},
+      },
+    },
+  })
+}
+
+/**
  * Resolves a stored bucket image value (public static path, external URL, or Storage object path)
  * into a displayable URL.
  */

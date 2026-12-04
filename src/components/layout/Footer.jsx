@@ -18,7 +18,10 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Summary */}
           <div className="lg:col-span-4">
-            <Link to="/" className="inline-block rounded-lg">
+            <Link
+              to="/"
+              className="inline-block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
               <BrandLogo dark />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-300">
@@ -128,7 +131,7 @@ export function Footer() {
                   Have questions about courses or upcoming batches? Reach out via our enquiry form.
                 </p>
                 <Link
-                  to="/contact"
+                  to="/apply"
                   className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#0284C7] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0369A1]"
                 >
                   Submit Enquiry
@@ -150,7 +153,7 @@ export function Footer() {
             <Link to="/licenses" className="transition-colors hover:text-white">
               Open-Source Notices
             </Link>
-            <Link to="/contact" className="transition-colors hover:text-white">
+            <Link to="/apply" className="transition-colors hover:text-white">
               Admissions &amp; Enquiries
             </Link>
           </div>

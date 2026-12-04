@@ -72,12 +72,12 @@ export function buildOrganizationSchema(siteUrl) {
     '@type': 'EducationalOrganization',
     name: SITE_CONTENT.brand.name,
     description:
-      'Educational technology platform bridging college students and the technology industry through practical engineering programs in AI & ML, AI Agents, Software Development, Data Science, and Robotics.',
+      'Educational technology platform bridging college students and the technology industry through practical engineering programs in AI & ML, Software Development, Data Science, Mobile, and Core CS.',
   }
   if (siteUrl) {
     schema['@id'] = `${siteUrl}/#organization`
     schema.url = `${siteUrl}/`
-    schema.logo = `${siteUrl}/logo/prathambridge-mark.svg`
+    schema.logo = `${siteUrl}/images/prathambridge-logo.webp`
   }
   if (SITE_CONTENT.contact.email) {
     schema.email = SITE_CONTENT.contact.email
@@ -360,6 +360,7 @@ export const STATIC_INDEXABLE_ROUTES = [
   { path: '/events', priority: '0.85', changefreq: 'weekly' },
   { path: '/about', priority: '0.8', changefreq: 'monthly' },
   { path: '/placements', priority: '0.8', changefreq: 'monthly' },
+  { path: '/apply', priority: '0.9', changefreq: 'weekly' },
   { path: '/contact', priority: '0.8', changefreq: 'monthly' },
   { path: '/privacy-policy', priority: '0.4', changefreq: 'yearly' },
   { path: '/licenses', priority: '0.3', changefreq: 'yearly' },

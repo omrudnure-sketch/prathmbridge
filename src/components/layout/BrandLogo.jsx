@@ -1,59 +1,46 @@
+import { resolvePublicAssetUrl } from '../../utils/assets'
 import { cn } from '../../utils/cn'
 
-export function BrandLogo({ dark = false, forceLight = false, className }) {
-  const isDarkSurface = !forceLight && dark
+export const OFFICIAL_LOGO_PATH = 'images/prathambridge-logo.webp'
+export const OFFICIAL_TRANSPARENT_LOGO_PATH = 'images/prathambridge-logo-transparent.webp'
 
-  return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <svg
-        width="36"
-        height="36"
-        viewBox="0 0 40 40"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className="shrink-0"
-      >
-        <rect
-          width="40"
-          height="40"
-          rx="10"
-          fill={isDarkSurface ? '#1E293B' : '#141A24'}
-        />
-        <path
-          d="M8 26.5C11.5 19.5 16 15.5 20 15.5C24 15.5 28.5 19.5 32 26.5"
-          stroke="#FFFFFF"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <path
-          d="M11 26.5H29"
-          stroke="#60A5FA"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <circle cx="11" cy="26.5" r="2.2" fill="#0D9488" />
-        <circle cx="29" cy="26.5" r="2.2" fill="#0D9488" />
-        <circle cx="20" cy="15.5" r="2.2" fill="#FFFFFF" />
-      </svg>
-      <span className="flex flex-col leading-none">
-        <span
-          className={cn(
-            'font-display text-lg font-bold tracking-tight',
-            isDarkSurface ? 'text-white' : 'text-[#141A24]'
-          )}
-        >
-          Prathm<span className={isDarkSurface ? 'text-[#60A5FA]' : 'text-[#1A4B8C]'}>Bridge</span>
-        </span>
-        <span
-          className={cn(
-            'mt-0.5 text-[10px] font-medium uppercase tracking-wider',
-            isDarkSurface ? 'text-slate-400' : 'text-[#4B5563]'
-          )}
-        >
-          Campus to Industry
-        </span>
-      </span>
-    </span>
+export function BrandLogo({ dark = false, forceLight = false, className, imgClassName }) {
+  const isDarkSurface = !forceLight && dark
+  const logoSm = resolvePublicAssetUrl('images/prathambridge-logo-sm.webp')
+  const logoMd = resolvePublicAssetUrl('images/prathambridge-logo-md.webp')
+  const logoFull = resolvePublicAssetUrl(OFFICIAL_TRANSPARENT_LOGO_PATH)
+
+  const imgElement = (
+    <img
+      src={logoSm}
+      srcSet={`${logoSm} 320w, ${logoMd} 640w, ${logoFull} 951w`}
+      sizes="(max-width: 640px) 96px, 120px"
+      alt="PrathmBridge — World Without Limits"
+      width={320}
+      height={170}
+      loading="eager"
+      fetchPriority="high"
+      decoding="async"
+      className={cn(
+        'block w-auto max-w-full object-contain select-none',
+        isDarkSurface ? 'h-12 sm:h-14' : 'h-11 sm:h-12 lg:h-14',
+        imgClassName
+      )}
+    />
   )
+
+  if (isDarkSurface) {
+    return (
+      <span
+        className={cn(
+          'inline-flex items-center rounded-2xl bg-[#F7F8FA] px-3.5 py-2 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.55)] ring-1 ring-white/15',
+          className
+        )}
+      >
+        {imgElement}
+      </span>
+    )
+  }
+
+  return <span className={cn('inline-flex items-center shrink-0', className)}>{imgElement}</span>
 }

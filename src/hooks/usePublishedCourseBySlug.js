@@ -35,7 +35,7 @@ export function usePublishedCourseBySlug(slug) {
     setLoading(true)
     setError('')
     try {
-      const data = await fetchPublishedCourseBySlug(cleanSlug)
+      const data = await fetchPublishedCourseBySlug(cleanSlug, { force: true })
       setCourse(data)
     } catch (err) {
       setError(err.message || 'Unable to load course details right now.')

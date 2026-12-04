@@ -426,7 +426,7 @@ test('Event draft persistence saves to localStorage safely, migrates scopes, and
 })
 
 test('resolveStorageImageUrl rejects protocol-relative paths and applyEnquiryFilters ignores invalid dates safely', () => {
-  assert.equal(resolveStorageImageUrl('course-images', '/images/hero-student.jpg'), '/images/hero-student.jpg')
+  assert.equal(resolveStorageImageUrl('course-images', '/images/hero-student.webp'), '/images/hero-student.webp')
   assert.equal(resolveStorageImageUrl('course-images', 'https://cdn.example.com/a.webp'), 'https://cdn.example.com/a.webp')
   assert.equal(resolveStorageImageUrl('course-images', '//evil.example/payload.png'), '')
 

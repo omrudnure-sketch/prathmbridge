@@ -25,6 +25,7 @@ import { Button } from '../components/ui/Button'
 import { Reveal } from '../components/ui/Reveal'
 import { EventCard } from '../components/events/EventCard'
 import { CtaBanner } from '../components/layout/CtaBanner'
+import { resolvePublicAssetUrl } from '../utils/assets'
 import { cn } from '../utils/cn'
 
 export default function Events() {
@@ -100,52 +101,76 @@ export default function Events() {
       {/* Hero Section */}
       <section className="bg-hero-wash border-b border-[var(--pb-border)] py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal>
-            <Badge variant="brand">
-              <CalendarDays className="h-3.5 w-3.5 text-[var(--pb-brand-text)]" />
-              Events &amp; Hackathons
-            </Badge>
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            <Reveal className="lg:col-span-7">
+              <Badge variant="brand">
+                <CalendarDays className="h-3.5 w-3.5 text-[var(--pb-brand-text)]" aria-hidden="true" />
+                Events &amp; Hackathons
+              </Badge>
 
-            <h1 className="mt-4 max-w-3xl font-display text-3xl font-extrabold tracking-tight text-[var(--pb-ink)] sm:text-4xl lg:text-[2.6rem]">
-              Discover. Build. Compete.
-            </h1>
+              <h1 className="mt-4 max-w-3xl font-display text-3xl font-extrabold tracking-tight text-[var(--pb-ink)] sm:text-4xl lg:text-[2.6rem]">
+                Discover. Build. Compete.
+              </h1>
 
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--pb-muted)] sm:text-lg">
-              Participate in hands-on hackathons, technical workshops, coding competitions,
-              webinars, and industry-led innovation challenges designed to bridge academic learning
-              with real-world engineering.
-            </p>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--pb-muted)] sm:text-lg">
+                Participate in hands-on hackathons, technical workshops, coding competitions,
+                webinars, and industry-led innovation challenges designed to bridge academic learning
+                with real-world engineering.
+              </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Button
-                type="button"
-                onClick={scrollToUpcoming}
-                variant="primary"
-                size="lg"
-                className="rounded-full"
-              >
-                Explore Upcoming Events
-                <ArrowDown className="h-4 w-4" />
-              </Button>
-
-              {pastEvents.length > 0 && (
+              <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Button
-                  to="#past-events"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    document
-                      .getElementById('past-events')
-                      ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' })
-                  }}
-                  variant="secondary"
+                  type="button"
+                  onClick={scrollToUpcoming}
+                  variant="primary"
                   size="lg"
                   className="rounded-full"
                 >
-                  Past Event Recaps
+                  Explore Upcoming Events
+                  <ArrowDown className="h-4 w-4" aria-hidden="true" />
                 </Button>
-              )}
-            </div>
-          </Reveal>
+
+                {pastEvents.length > 0 && (
+                  <Button
+                    to="#past-events"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document
+                        .getElementById('past-events')
+                        ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+                    }}
+                    variant="secondary"
+                    size="lg"
+                    className="rounded-full"
+                  >
+                    Past Event Recaps
+                  </Button>
+                )}
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.08} className="lg:col-span-5">
+              <div
+                style={{ boxShadow: 'var(--pb-card-shadow)' }}
+                className="overflow-hidden rounded-[24px] border border-[var(--pb-border)] bg-[var(--pb-card)] p-2 sm:p-2.5"
+              >
+                <div className="aspect-[16/9] w-full overflow-hidden rounded-[18px] bg-[var(--pb-surface)]">
+                  <img
+                    src={resolvePublicAssetUrl('images/events-hackathons-hero-sm.webp')}
+                    srcSet={`${resolvePublicAssetUrl('images/events-hackathons-hero-sm.webp')} 640w, ${resolvePublicAssetUrl('images/events-hackathons-hero.webp')} 1024w`}
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    alt="Hackathons & Events banner inside a student collaboration and coding space"
+                    width={1024}
+                    height={576}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    className="h-full w-full object-cover object-center"
+                  />
+                </div>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 

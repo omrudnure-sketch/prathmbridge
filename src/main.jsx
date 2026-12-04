@@ -2,30 +2,59 @@ import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import { normalizePathname, preloadRouteForPath } from './routes/routeLoaders'
 
-function readPreloadedCourses() {
-  if (typeof document === 'undefined') return null
-  const el = document.getElementById('__PB_PRELOADED_COURSES__')
-  if (!el || !el.textContent) return null
-  try {
-    const parsed = JSON.parse(el.textContent)
-    return Array.isArray(parsed) ? parsed : null
-  } catch {
-    return null
+function readSsrState() {
+  if (typeof document === 'undefined') {
+    return { ssrPath: null, initialCourses: null }
+  }
+
+  const stateEl = document.getElementById('__PB_SSR_STATE__')
+  if (stateEl?.textContent) {
+    try {
+      const parsed = JSON.parse(stateEl.textContent)
+      return {
+        ssrPath: typeof parsed?.ssrPath === 'string' ? parsed.ssrPath : null,
+        initialCourses: Array.isArray(parsed?.courses) ? parsed.courses : null,
+      }
+    } catch {
+      return { ssrPath: null, initialCourses: null }
+    }
+  }
+
+  const legacyEl = document.getElementById('__PB_PRELOADED_COURSES__')
+  if (legacyEl?.textContent) {
+    try {
+      const parsed = JSON.parse(legacyEl.textContent)
+      return { ssrPath: null, initialCourses: Array.isArray(parsed) ? parsed : null }
+    } catch {
+      return { ssrPath: null, initialCourses: null }
+    }
+  }
+
+  return { ssrPath: null, initialCourses: null }
+}
+
+async function mountApp() {
+  const rootElement = document.getElementById('root')
+  const { ssrPath, initialCourses } = readSsrState()
+  const currentPath = normalizePathname(window.location.pathname)
+
+  await preloadRouteForPath(currentPath)
+
+  const appTree = (
+    <StrictMode>
+      <App initialCourses={initialCourses} />
+    </StrictMode>
+  )
+
+  const matchesSsrRoute = ssrPath !== null && normalizePathname(ssrPath) === currentPath
+  if (rootElement.hasChildNodes() && matchesSsrRoute) {
+    hydrateRoot(rootElement, appTree)
+  } else {
+    rootElement.innerHTML = ''
+    createRoot(rootElement).render(appTree)
   }
 }
 
-const rootElement = document.getElementById('root')
-const initialCourses = readPreloadedCourses()
-
-const appTree = (
-  <StrictMode>
-    <App initialCourses={initialCourses} />
-  </StrictMode>
-)
-
-if (rootElement.hasChildNodes()) {
-  hydrateRoot(rootElement, appTree)
-} else {
-  createRoot(rootElement).render(appTree)
-}
+mountApp()

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { SITE_CONTENT } from '../data/siteContent'
 import { buildHomeSchemas } from '../data/seo'
+import { resolvePublicAssetUrl } from '../utils/assets'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import { useSeoCollector } from '../hooks/useSeoCollector'
 import { PageTransition } from '../components/ui/PageTransition'
@@ -41,7 +42,7 @@ export default function Home() {
   useDocumentMeta({
     exactTitle: 'PrathmBridge | Practical Tech & Engineering Skills',
     description:
-      'Bridge campus learning and tech careers through applied projects in AI & ML, AI Agents, Software Development, Data Science, and Robotics.',
+      'Bridge campus learning and tech careers through applied projects in AI & ML, Software Development, Data Science, Mobile, and Cloud.',
     path: '/',
     schemas: homeSchemas,
   })
@@ -88,9 +89,6 @@ export default function Home() {
         >
           <motion.div
             style={prefersReducedMotion ? undefined : { x: ringX, y: ringY }}
-            initial={prefersReducedMotion ? false : { opacity: 0.25, scale: 0.78 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
             className="relative"
           >
             <div className="h-[340px] w-[340px] rounded-full border border-[var(--pb-border)] opacity-55 sm:h-[460px] sm:w-[460px]" />
@@ -100,13 +98,8 @@ export default function Home() {
 
         <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
           {/* Expressive Two-Line Display Headline with Inline Animated UI Pills */}
-          <motion.h1
-            initial={prefersReducedMotion ? false : { opacity: 1, y: 34, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.72, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className="font-display text-[2.45rem] font-semibold tracking-[-0.04em] text-[var(--pb-ink)] leading-[1.08] sm:text-6xl lg:text-[4.85rem]"
-          >
-            <span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:gap-x-4">
+          <h1 className="font-display text-[2.05rem] font-semibold tracking-[-0.04em] text-[var(--pb-ink)] leading-[1.1] sm:text-6xl lg:text-[4.85rem] lg:leading-[1.08]">
+            <span className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 sm:gap-x-4">
               <span>{SITE_CONTENT.hero.headlineLine1Start}</span>{' '}
               <motion.span
                 aria-hidden="true"
@@ -115,10 +108,10 @@ export default function Home() {
                     ? undefined
                     : { x: pill1X, y: pill1Y, rotate: pill1Rotate }
                 }
-                initial={prefersReducedMotion ? false : { scale: 0.68, rotate: -8 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.14 }}
-                className="inline-flex h-10 w-20 items-center justify-center gap-1 rounded-full border border-[var(--pb-border)] bg-[var(--pb-card)] px-2.5 shadow-md sm:h-13 sm:w-28"
+                initial={false}
+                whileHover={prefersReducedMotion ? undefined : { scale: 1.05 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                className="inline-flex h-9 w-16 items-center justify-center gap-1 rounded-full border border-[var(--pb-border)] bg-[var(--pb-card)] px-2 shadow-md sm:h-13 sm:w-28 sm:px-2.5"
               >
                 <span className="h-3 w-1.5 rounded-full bg-[#22D3EE]" />
                 <span className="h-5 w-1.5 rounded-full bg-[#3B82F6]" />
@@ -129,7 +122,7 @@ export default function Home() {
               <span>{SITE_CONTENT.hero.headlineLine1End}</span>
             </span>{' '}
 
-            <span className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:mt-2 sm:gap-x-4">
+            <span className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 sm:mt-2 sm:gap-x-4">
               <span>{SITE_CONTENT.hero.headlineLine2Start}</span>{' '}
               <motion.span
                 aria-hidden="true"
@@ -138,32 +131,22 @@ export default function Home() {
                     ? undefined
                     : { x: pill2X, y: pill2Y, rotate: pill2Rotate }
                 }
-                initial={prefersReducedMotion ? false : { scale: 0.68, rotate: 10 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.22 }}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#06B6D4] via-[#2563EB] to-[#6366F1] text-white shadow-lg sm:h-14 sm:w-14"
+                initial={false}
+                whileHover={prefersReducedMotion ? undefined : { scale: 1.05 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-[#06B6D4] via-[#2563EB] to-[#6366F1] text-white shadow-lg sm:h-14 sm:w-14"
               >
                 <Sparkles className="h-5 w-5 sm:h-6 sm:w-6" />
               </motion.span>{' '}
               <span>{SITE_CONTENT.hero.headlineLine2End}</span>
             </span>
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 1, y: 26 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.64, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[var(--pb-muted)] sm:text-lg"
-          >
+          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[var(--pb-muted)] sm:text-lg">
             {SITE_CONTENT.hero.subheadline}
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 1, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-8 flex flex-wrap items-center justify-center gap-3.5"
-          >
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
             <Button
               to={SITE_CONTENT.hero.primaryCta.to}
               variant="secondary"
@@ -181,7 +164,7 @@ export default function Home() {
               {SITE_CONTENT.hero.secondaryCta.label}
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </Button>
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -239,7 +222,9 @@ export default function Home() {
                 <div className="overflow-hidden rounded-[22px] border border-[var(--pb-border)] bg-[var(--pb-card-subtle)]">
                   <div className="aspect-[16/10] w-full">
                     <img
-                      src="/images/hero-student.jpg"
+                      src={resolvePublicAssetUrl('images/hero-student-sm.webp')}
+                      srcSet={`${resolvePublicAssetUrl('images/hero-student-sm.webp')} 640w, ${resolvePublicAssetUrl('images/hero-student.webp')} 1024w`}
+                      sizes="(max-width: 1024px) 100vw, 50vw"
                       alt="College student confident and ready for industry engineering"
                       width={1024}
                       height={435}

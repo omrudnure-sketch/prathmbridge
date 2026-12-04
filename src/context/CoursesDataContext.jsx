@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CoursesDataContext } from '../hooks/usePublishedCourses'
 import { mapDbCourseToUi } from '../lib/courseMapper'
 import { isSupabaseConfigured } from '../lib/supabaseClient'
@@ -27,7 +27,7 @@ export function CoursesDataProvider({ initialCourses = null, children }) {
     setLoading(true)
     setError('')
     try {
-      const data = await fetchPublishedCourses()
+      const data = await fetchPublishedCourses({ force: true })
       setCourses(data)
     } catch (err) {
       setError(err.message || 'Unable to load courses right now. Please try again.')
@@ -74,15 +74,18 @@ export function CoursesDataProvider({ initialCourses = null, children }) {
     }
   }, [])
 
+  const contextValue = useMemo(
+    () => ({
+      courses,
+      loading,
+      error,
+      refetch,
+    }),
+    [courses, loading, error, refetch]
+  )
+
   return (
-    <CoursesDataContext.Provider
-      value={{
-        courses,
-        loading,
-        error,
-        refetch,
-      }}
-    >
+    <CoursesDataContext.Provider value={contextValue}>
       {children}
     </CoursesDataContext.Provider>
   )

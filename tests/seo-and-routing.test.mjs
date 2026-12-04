@@ -8,9 +8,13 @@ import {
   buildCoursesCollectionSchemas,
   buildEventSchema,
   buildEventsCollectionSchemas,
+  buildOrganizationSchema,
   getAllIndexableRoutes,
   resolvePageSeo,
 } from '../src/data/seo.js'
+import { DEFAULT_COURSE_CATEGORIES } from '../src/constants/courses.js'
+import { SITE_CONTENT } from '../src/data/siteContent.js'
+import { resolvePublicAssetUrl } from '../src/utils/assets.js'
 import {
   RAW_THIRD_PARTY_LICENSES_TEXT,
   THIRD_PARTY_LICENSES,
@@ -39,7 +43,8 @@ test('SEO metadata isolates admin routes with noindex and excludes them from sit
     ]
   )
   assert.ok(routes.every((r) => !r.path.startsWith('/admin')))
-  assert.equal(STATIC_INDEXABLE_ROUTES.length, 8)
+  assert.equal(STATIC_INDEXABLE_ROUTES.length, 9)
+  assert.ok(routes.some((r) => r.path === '/apply'))
   assert.ok(routes.some((r) => r.path === '/licenses'))
   assert.ok(routes.some((r) => r.path === '/events'))
   assert.ok(routes.some((r) => r.path === '/events/ai-hackathon-2026'))
@@ -135,4 +140,51 @@ test('Third-party license notices match public/THIRD-PARTY-LICENSES.txt verbatim
 
   const siteContentSource = fs.readFileSync(path.join(ROOT_DIR, 'src/data/siteContent.js'), 'utf8')
   assert.doesNotMatch(siteContentSource, /THIRD-PARTY-LICENSES\.txt|\/licenses/)
+})
+
+test('Official client WebP logo, transparent derivative, favicons, and base-path resolution are configured', () => {
+  const expectedPublicFiles = [
+    'public/images/prathambridge-logo.webp',
+    'public/images/prathambridge-logo-transparent.webp',
+    'public/favicon.ico',
+    'public/favicon-32x32.png',
+    'public/favicon-192x192.png',
+    'public/apple-touch-icon.png',
+  ]
+  for (const rel of expectedPublicFiles) {
+    assert.ok(fs.existsSync(path.join(ROOT_DIR, rel)), `Missing brand asset: ${rel}`)
+  }
+  assert.ok(!fs.existsSync(path.join(ROOT_DIR, 'public/favicon.svg')))
+
+  assert.equal(resolvePublicAssetUrl('images/prathambridge-logo.webp', '/'), '/images/prathambridge-logo.webp')
+  assert.equal(
+    resolvePublicAssetUrl('/images/prathambridge-logo-transparent.webp', '/portal'),
+    '/portal/images/prathambridge-logo-transparent.webp'
+  )
+
+  const orgSchema = buildOrganizationSchema('https://prathambridge.com')
+  assert.equal(orgSchema.logo, 'https://prathambridge.com/images/prathambridge-logo.webp')
+
+  const brandLogoSource = fs.readFileSync(
+    path.join(ROOT_DIR, 'src/components/layout/BrandLogo.jsx'),
+    'utf8'
+  )
+  assert.match(brandLogoSource, /object-contain/)
+  assert.match(brandLogoSource, /resolvePublicAssetUrl/)
+  assert.doesNotMatch(brandLogoSource, /<svg/i)
+
+  const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8')
+  assert.match(indexHtml, /favicon\.ico/)
+  assert.match(indexHtml, /favicon-32x32\.png/)
+  assert.match(indexHtml, /apple-touch-icon\.png/)
+  assert.doesNotMatch(indexHtml, /favicon\.svg/)
+})
+
+test('Homepage SkillsShowcase tracks match the 5 core course categories cleanly', () => {
+  const categoryKeys = SITE_CONTENT.skillsShowcase.domains.map((d) => d.categoryKey)
+  assert.deepEqual(categoryKeys, DEFAULT_COURSE_CATEGORIES)
+  for (const domain of SITE_CONTENT.skillsShowcase.domains) {
+    assert.ok(domain.recommendedLink?.to?.startsWith('/courses?category='))
+    assert.doesNotMatch(domain.title, /Robotics|AI Agents/i)
+  }
 })

@@ -9,7 +9,6 @@ import { buildCoursesCollectionSchemas } from '../data/seo'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import { useSeoCollector } from '../hooks/useSeoCollector'
 import { PageTransition } from '../components/ui/PageTransition'
-import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Reveal } from '../components/ui/Reveal'
 import { CourseCard } from '../components/courses/CourseCard'
@@ -76,20 +75,13 @@ export default function Courses() {
     })
   }, [courses, activeCategory, searchQuery])
 
-  const domainCount = Math.max(categories.length - 1, 0)
-
   return (
     <PageTransition>
       {/* Header */}
       <section className="bg-hero-wash border-b border-[var(--pb-border)] py-14 sm:py-18">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <Badge variant="brand">
-              {courses.length > 0
-                ? `${courses.length} Structured Programs · ${domainCount} Domains`
-                : 'Structured Engineering Programs'}
-            </Badge>
-            <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[var(--pb-ink)] sm:text-4xl lg:text-[2.6rem]">
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--pb-ink)] sm:text-4xl lg:text-[2.6rem]">
               Technical Courses Built for Industry Readiness
             </h1>
             <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--pb-muted)]">
@@ -318,7 +310,7 @@ export default function Courses() {
 
                     <div className="flex w-full shrink-0 flex-wrap items-center gap-2.5 sm:w-auto">
                       <Button
-                        to={`/contact?course=${encodeURIComponent(course.title)}`}
+                        to={`/apply?course=${encodeURIComponent(course.title)}`}
                         variant="primary"
                         size="sm"
                         className="min-w-[116px] flex-1 rounded-full sm:flex-initial"

@@ -21,7 +21,7 @@ export default function AdminEvents() {
 
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const { user, adminProfile, signOut } = useAdminAuth()
+  const { user, signOut } = useAdminAuth()
 
   const adminUserId = user?.id || null
   const rawMode = searchParams.get('mode')
@@ -98,8 +98,6 @@ export default function AdminEvents() {
     <AdminLayout
       activeTab="events"
       onSelectTab={handleSelectTab}
-      adminEmail={user?.email || ''}
-      adminRole={adminProfile?.role || 'admin'}
       onLogout={handleLogout}
     >
       <EventManagementSection

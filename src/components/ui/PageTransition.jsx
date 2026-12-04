@@ -3,12 +3,15 @@ import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 export function PageTransition({ children }) {
   const prefersReducedMotion = useReducedMotion()
 
+  if (prefersReducedMotion) {
+    return <div>{children}</div>
+  }
+
   return (
     <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 1, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
-      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ opacity: 0.94 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>

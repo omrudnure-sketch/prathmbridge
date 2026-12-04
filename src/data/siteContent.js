@@ -33,7 +33,7 @@ export const SITE_CONTENT = {
     subheadline:
       'At PrathmBridge, you learn by doing. Build real-world skills in AI, software development, data science and robotics through hands-on projects and practical experience.',
     primaryCta: { label: 'Explore Programs', to: '/courses' },
-    secondaryCta: { label: 'Apply Now', to: '/contact' },
+    secondaryCta: { label: 'Apply Now', to: '/apply' },
   },
 
   platformShowcase: {
@@ -49,16 +49,6 @@ export const SITE_CONTENT = {
         activeBuild: 'Supervised Learning & Model Validation Lab',
         stack: ['Python', 'Pandas', 'Scikit-Learn', 'Deep Learning'],
         points: [42, 58, 65, 79, 86, 94],
-      },
-      {
-        id: 'ai-agents',
-        label: 'AI Agents',
-        metricLabel: 'Automation Workflows',
-        metricValue: 'Tool Calling',
-        focusLabel: 'Agentic Pipelines & Orchestration',
-        activeBuild: 'Multi-Step Tool & Retrieval Agent Capstone',
-        stack: ['Prompt Systems', 'Tool Workflows', 'APIs', 'Automation'],
-        points: [38, 52, 68, 74, 88, 96],
       },
       {
         id: 'software',
@@ -120,7 +110,7 @@ export const SITE_CONTENT = {
 
   kineticMarquee: [
     'AI & Machine Learning',
-    'AI Automation & AI Agents',
+    'FullStack Development',
     'Software Development',
     'Data Science',
     'Robotics & Automation',
@@ -160,52 +150,72 @@ export const SITE_CONTENT = {
   skillsShowcase: {
     eyebrow: 'Skills & Technology',
     title: 'Capabilities Employers Expect From Day One',
-    subtitle: 'Five core pillars spanning foundational computer science to emerging automation.',
+    subtitle: 'Five core course tracks spanning FullStack, Frontend, Mobile, Core CS, and Specialized skills.',
     domains: [
       {
-        id: 'ai-ml',
-        tag: 'Intelligence',
-        title: 'Artificial Intelligence & ML',
+        id: 'fullstack',
+        categoryKey: 'FullStack Development',
+        tag: 'End-to-End Web',
+        title: 'FullStack Development',
         description:
-          'Model training, feature engineering, evaluation metrics, and applied machine learning workflows.',
-        tools: ['Python', 'NumPy & Pandas', 'Scikit-Learn', 'Model Evaluation'],
-        recommendedLink: { label: 'Explore Data Science & AI', to: '/courses/data-science-and-ai' },
+          'Build complete web applications connecting backend APIs, relational or NoSQL databases, and responsive frontends.',
+        tools: ['Java FullStack', 'Python FullStack', 'PHP FullStack', '.NET FullStack'],
+        recommendedLink: {
+          label: 'Explore FullStack Courses',
+          to: '/courses?category=FullStack+Development',
+        },
       },
       {
-        id: 'ai-agents',
-        tag: 'Automation',
-        title: 'AI Automation & AI Agents',
+        id: 'frontend',
+        categoryKey: 'Frontend Development',
+        tag: 'Modern UI',
+        title: 'Frontend Development',
         description:
-          'Design automated multi-step reasoning pipelines, API tool-calling agents, and workflow orchestration.',
-        tools: ['Agent Workflows', 'APIs & Webhooks', 'Automation Logic', 'Evaluation'],
-        recommendedLink: { label: 'Explore Python FullStack', to: '/courses/python-fullstack-development' },
+          'Design component-driven web interfaces with React, Angular, TypeScript, state management, and responsive layouts.',
+        tools: ['React.js Development', 'Angular Development'],
+        recommendedLink: {
+          label: 'Explore Frontend Courses',
+          to: '/courses?category=Frontend+Development',
+        },
       },
       {
-        id: 'software',
-        tag: 'Engineering',
-        title: 'Software Development',
+        id: 'mobile',
+        categoryKey: 'Mobile Application',
+        tag: 'Android & iOS',
+        title: 'Mobile Application',
         description:
-          'End-to-end FullStack, Frontend, Mobile, and core CS systems built with clean architecture.',
-        tools: ['Java / Python', 'MERN & MEAN', 'React & Flutter', 'DSA & RDBMS'],
-        recommendedLink: { label: 'Explore Java FullStack', to: '/courses/java-fullstack-development' },
+          'Build native Android apps and cross-platform Flutter experiences with clean navigation and backend API integration.',
+        tools: ['Android Development', 'Flutter Development'],
+        recommendedLink: {
+          label: 'Explore Mobile Courses',
+          to: '/courses?category=Mobile+Application',
+        },
       },
       {
-        id: 'data',
-        tag: 'Analytics',
-        title: 'Data Science & Analytics',
+        id: 'basic-cs',
+        categoryKey: 'Basic Courses',
+        tag: 'CS Foundations',
+        title: 'Basic Courses & CS Core',
         description:
-          'Transform raw datasets into statistical insights, SQL pipelines, and clear visual narratives.',
-        tools: ['Analytical SQL', 'Exploratory Data', 'Visualization', 'BI Dashboards'],
-        recommendedLink: { label: 'Explore Data Analyst', to: '/courses/data-analyst' },
+          'Build strong engineering fundamentals across C logic, Core Java OOP, Data Structures & Algorithms, and RDBMS/SQL.',
+        tools: ['C Programming', 'Core Java', 'DSA', 'RDBMS'],
+        recommendedLink: {
+          label: 'Explore Basic Courses',
+          to: '/courses?category=Basic+Courses',
+        },
       },
       {
-        id: 'robotics',
-        tag: 'Systems',
-        title: 'Robotics & Automation',
+        id: 'specialized',
+        categoryKey: 'Other Specialized Courses',
+        tag: 'Data, Cloud & Design',
+        title: 'Other Specialized Courses',
         description:
-          'Combine C programming, control logic, sensor integration, and automated hardware workflows.',
-        tools: ['C Programming', 'Control Logic', 'Automation Loops', 'System Design'],
-        recommendedLink: { label: 'Explore C Programming', to: '/courses/c-programming' },
+          'Specialize in Data Science & AI, Data Analytics, DevOps, Cyber Security, Salesforce, Digital Marketing, or UI / UX.',
+        tools: ['Data Science & AI', 'Data Analyst', 'DevOps', 'Cyber Security'],
+        recommendedLink: {
+          label: 'Explore Specialized Courses',
+          to: '/courses?category=Other+Specialized+Courses',
+        },
       },
     ],
   },
@@ -254,7 +264,7 @@ export const SITE_CONTENT = {
       {
         id: 'curriculum',
         title: 'Industry-Aligned Stacks',
-        description: 'Tracks span AI & ML, AI Agents, FullStack, Data Science, Mobile & Robotics.',
+        description: 'Tracks span AI & ML, FullStack, Frontend, Mobile, Data Science & CS Core.',
         tag: 'Relevance',
       },
       {
@@ -382,7 +392,7 @@ export const SITE_CONTENT = {
     description:
       'Browse our technical programs or send an enquiry for upcoming batch guidance.',
     primaryCta: { label: 'Browse All Courses', to: '/courses' },
-    secondaryCta: { label: 'Apply Now', to: '/contact' },
+    secondaryCta: { label: 'Apply Now', to: '/apply' },
   },
 
   footer: {

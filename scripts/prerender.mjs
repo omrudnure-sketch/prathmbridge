@@ -131,7 +131,36 @@ function replaceMetaByAttr(html, attrName, attrValue, content) {
   return html.replace('</head>', `  ${tag}\n  </head>`)
 }
 
-function injectRouteMeta(templateHtml, seo, initialCourses = null) {
+function buildRouteScopedCoursesPayload(routePath, initialCourses) {
+  if (!Array.isArray(initialCourses)) return null
+
+  const cleanRoute = routePath === '/' ? '/' : routePath.replace(/\/+$/, '')
+  const needCoursesList =
+    cleanRoute === '/' ||
+    cleanRoute === '/courses' ||
+    cleanRoute === '/apply' ||
+    cleanRoute === '/contact' ||
+    cleanRoute === '/placements' ||
+    cleanRoute.startsWith('/courses/')
+
+  if (!needCoursesList) return null
+
+  const activeCourseSlug = cleanRoute.startsWith('/courses/')
+    ? cleanRoute.slice('/courses/'.length).toLowerCase()
+    : null
+
+  return initialCourses.map((course) => {
+    if (activeCourseSlug && course.slug?.toLowerCase() === activeCourseSlug) {
+      return course
+    }
+    return {
+      ...course,
+      course_modules: [],
+    }
+  })
+}
+
+function injectRouteMeta(templateHtml, seo, routePath, initialCourses = null) {
   let out = templateHtml
 
   if (seo.title) {
@@ -170,12 +199,13 @@ function injectRouteMeta(templateHtml, seo, initialCourses = null) {
       headExtras.push(`<script type="application/ld+json" data-pb-schema="true">${safeJson}</script>`)
     }
   }
-  if (Array.isArray(initialCourses)) {
-    const safePreload = JSON.stringify(initialCourses).replace(/</g, '\\u003c')
-    headExtras.push(
-      `<script id="__PB_PRELOADED_COURSES__" type="application/json">${safePreload}</script>`
-    )
-  }
+
+  const scopedCourses = buildRouteScopedCoursesPayload(routePath, initialCourses)
+  const ssrStatePayload = JSON.stringify({
+    ssrPath: routePath,
+    courses: scopedCourses,
+  }).replace(/</g, '\\u003c')
+  headExtras.push(`<script id="__PB_SSR_STATE__" type="application/json">${ssrStatePayload}</script>`)
 
   out = out.replace('<!--ssr-head-->', headExtras.join('\n    '))
   return out
@@ -281,7 +311,7 @@ async function main() {
       throw new Error(`Missing SEO metadata during SSR for route: ${routePath}`)
     }
 
-    let finalHtml = injectRouteMeta(templateHtml, seo, initialCourses)
+    let finalHtml = injectRouteMeta(templateHtml, seo, routePath, initialCourses)
     finalHtml = finalHtml.replace('<!--ssr-outlet-->', appHtml)
 
     let outFile

@@ -126,3 +126,26 @@ test('index.html avoids inline event handler scripts', () => {
   const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8')
   assert.doesNotMatch(indexHtml, /\sonload\s*=/i)
 })
+
+test('Admin portal omits displayed role/email identity badges and enforces current password verification', () => {
+  const layoutSrc = fs.readFileSync(
+    path.join(ROOT_DIR, 'src/components/admin/AdminLayout.jsx'),
+    'utf8'
+  )
+  assert.doesNotMatch(layoutSrc, /roleLabel|adminRole|adminEmail/)
+
+  const settingsSrc = fs.readFileSync(
+    path.join(ROOT_DIR, 'src/components/admin/AccountSettingsSection.jsx'),
+    'utf8'
+  )
+  assert.doesNotMatch(settingsSrc, /Authorised Role|Email Address|user\?\.email/)
+  assert.match(settingsSrc, /settings-current-password/)
+  assert.match(settingsSrc, /requireCurrentPassword:\s*true/)
+
+  const authContextSrc = fs.readFileSync(
+    path.join(ROOT_DIR, 'src/context/AdminAuthContext.jsx'),
+    'utf8'
+  )
+  assert.match(authContextSrc, /createEphemeralSupabaseClient/)
+  assert.match(authContextSrc, /signInWithPassword/)
+})

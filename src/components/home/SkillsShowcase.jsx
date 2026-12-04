@@ -1,105 +1,11 @@
-import { ArrowRight } from 'lucide-react'
+import { useMemo } from 'react'
+import { ArrowRight, Compass, Layers, LayoutTemplate, Smartphone, Terminal } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SITE_CONTENT } from '../../data/siteContent'
+import { usePublishedCourses } from '../../hooks/usePublishedCourses'
 import { SectionHeading } from '../ui/SectionHeading'
 import { Reveal } from '../ui/Reveal'
 import { handleCursorSpotlight } from '../../utils/spotlight'
-
-function MlMatrixIcon({ className }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="5" cy="7" r="2" />
-      <circle cx="5" cy="17" r="2" />
-      <circle cx="12" cy="12" r="2" />
-      <circle cx="19" cy="7" r="2" />
-      <circle cx="19" cy="17" r="2" />
-      <path d="M6.7 8.2L10.3 10.8M6.7 15.8L10.3 13.2M13.7 10.8L17.3 8.2M13.7 13.2L17.3 15.8" />
-    </svg>
-  )
-}
-
-function AgentFlowIcon({ className }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="4" width="6" height="6" rx="1.5" />
-      <rect x="15" y="4" width="6" height="6" rx="1.5" />
-      <rect x="15" y="14" width="6" height="6" rx="1.5" />
-      <path d="M9 7h6M6 10v5a2 2 0 002 2h7" />
-    </svg>
-  )
-}
-
-function CodeArchitectureIcon({ className }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="4" width="18" height="16" rx="2.5" />
-      <path d="M3 9h18M8 13.5l2 2-2 2M12.5 17.5h3.5" />
-    </svg>
-  )
-}
-
-function DataTrendIcon({ className }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4 19V5M4 19h16M8 15v-3M12 15V9M16 15V7M20 15v-5" />
-    </svg>
-  )
-}
-
-function RoboticsAxisIcon({ className }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 20h14M8 20v-4l5-6 4 3M17 13l2-2M17 13l2 2" />
-      <circle cx="8" cy="16" r="1.5" />
-      <circle cx="13" cy="10" r="1.5" />
-    </svg>
-  )
-}
 
 function PathwayRouteIcon({ className }) {
   return (
@@ -120,16 +26,34 @@ function PathwayRouteIcon({ className }) {
   )
 }
 
-const DOMAIN_ICONS = [
-  MlMatrixIcon,
-  AgentFlowIcon,
-  CodeArchitectureIcon,
-  DataTrendIcon,
-  RoboticsAxisIcon,
-]
+const DOMAIN_ICONS = [Layers, LayoutTemplate, Smartphone, Terminal, Compass]
+
+function formatCourseChipLabel(title) {
+  return String(title || '').replace(/\s+Development$/i, '').trim()
+}
 
 export function SkillsShowcase() {
   const { eyebrow, title, subtitle, domains } = SITE_CONTENT.skillsShowcase
+  const { courses } = usePublishedCourses()
+
+  const coursesByCategory = useMemo(() => {
+    const grouped = new Map()
+    for (const course of courses) {
+      if (!course?.category) continue
+      if (!grouped.has(course.category)) {
+        grouped.set(course.category, [])
+      }
+      grouped.get(course.category).push(course)
+    }
+    for (const [, list] of grouped.entries()) {
+      list.sort(
+        (a, b) =>
+          Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
+          (a.displayOrder ?? 999) - (b.displayOrder ?? 999)
+      )
+    }
+    return grouped
+  }, [courses])
 
   return (
     <section id="skills" className="px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
@@ -140,7 +64,12 @@ export function SkillsShowcase() {
 
         <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {domains.map((domain, idx) => {
-            const Icon = DOMAIN_ICONS[idx] || CodeArchitectureIcon
+            const Icon = DOMAIN_ICONS[idx] || Layers
+            const categoryCourses = domain.categoryKey
+              ? coursesByCategory.get(domain.categoryKey) || []
+              : []
+            const visibleCourses = categoryCourses.slice(0, 4)
+            const extraCount = Math.max(0, categoryCourses.length - visibleCourses.length)
 
             return (
               <Reveal key={domain.id} delay={idx * 0.04}>
@@ -152,7 +81,7 @@ export function SkillsShowcase() {
                   <div>
                     <div className="flex items-start gap-3.5">
                       <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] text-black">
-                        <Icon className="h-5 w-5" />
+                        <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <div className="min-w-0">
                         <p className="font-sans text-xs font-medium text-[var(--pb-muted-soft)]">
@@ -171,14 +100,38 @@ export function SkillsShowcase() {
 
                   <div className="mt-5 space-y-3.5 border-t border-[var(--pb-border)] pt-4">
                     <div className="flex flex-wrap gap-1.5">
-                      {domain.tools.map((tool) => (
-                        <span
-                          key={tool}
-                          className="rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] px-2.5 py-1 font-sans text-xs font-medium text-[var(--pb-ink)]"
-                        >
-                          {tool}
-                        </span>
-                      ))}
+                      {visibleCourses.length > 0 ? (
+                        <>
+                          {visibleCourses.map((course) => (
+                            <Link
+                              key={course.slug}
+                              to={`/courses/${course.slug}`}
+                              className="rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] px-2.5 py-1 font-sans text-xs font-medium text-[var(--pb-ink)] transition-colors hover:border-[var(--pb-brand-border)] hover:text-[var(--pb-brand-text)]"
+                            >
+                              {categoryCourses.length <= 2
+                                ? course.title
+                                : formatCourseChipLabel(course.title)}
+                            </Link>
+                          ))}
+                          {extraCount > 0 && domain.recommendedLink && (
+                            <Link
+                              to={domain.recommendedLink.to}
+                              className="rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card)] px-2.5 py-1 font-sans text-xs font-medium text-[var(--pb-muted)] transition-colors hover:border-[var(--pb-brand-border)] hover:text-[var(--pb-brand-text)]"
+                            >
+                              +{extraCount} more
+                            </Link>
+                          )}
+                        </>
+                      ) : (
+                        domain.tools.map((tool) => (
+                          <span
+                            key={tool}
+                            className="rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] px-2.5 py-1 font-sans text-xs font-medium text-[var(--pb-ink)]"
+                          >
+                            {tool}
+                          </span>
+                        ))
+                      )}
                     </div>
                     {domain.recommendedLink && (
                       <Link
@@ -215,7 +168,8 @@ export function SkillsShowcase() {
                   </div>
                 </div>
                 <p className="mt-3.5 font-sans text-sm leading-relaxed text-[var(--pb-muted)]">
-                  Compare full-stack, data, AI, and foundational CS programs side by side or request guidance from our team.
+                  Compare FullStack, Frontend, Mobile, Basic CS, and Specialized courses side by
+                  side or request guidance from our team.
                 </p>
               </div>
 

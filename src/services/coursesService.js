@@ -5,6 +5,13 @@ import {
   getSupabaseConfigErrorMessage,
 } from '../lib/supabaseClient.js'
 import { mapDbCourseToUi } from '../lib/courseMapper.js'
+import { createTtlCache } from '../utils/ttlCache.js'
+
+const publishedCoursesCache = createTtlCache({ ttlMs: 60_000 })
+
+export function invalidateCoursesCache() {
+  publishedCoursesCache.invalidate()
+}
 
 export const ALLOWED_COURSE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 export const MAX_COURSE_IMAGE_BYTES = 5 * 1024 * 1024 // 5 MB
@@ -84,43 +91,55 @@ export async function removeCourseImageIfStorage(imagePath) {
 /**
  * Public: Fetch all published courses ordered for the website catalogue.
  */
-export async function fetchPublishedCourses() {
-  const supabase = requireClient()
-  const { data, error } = await supabase
-    .from('courses')
-    .select(COURSE_LIST_COLUMNS)
-    .eq('status', 'published')
-    .order('display_order', { ascending: true })
-    .order('created_at', { ascending: true })
+export async function fetchPublishedCourses({ force = false } = {}) {
+  return publishedCoursesCache.getOrFetch(
+    'list',
+    async () => {
+      const supabase = requireClient()
+      const { data, error } = await supabase
+        .from('courses')
+        .select(COURSE_LIST_COLUMNS)
+        .eq('status', 'published')
+        .order('display_order', { ascending: true })
+        .order('created_at', { ascending: true })
 
-  if (error) {
-    throw new Error(error.message || 'Failed to load courses from Supabase.')
-  }
+      if (error) {
+        throw new Error(error.message || 'Failed to load courses from Supabase.')
+      }
 
-  return (data || []).map((row) => mapDbCourseToUi(row))
+      return (data || []).map((row) => mapDbCourseToUi(row))
+    },
+    { force }
+  )
 }
 
 /**
  * Public: Fetch a single published course and its ordered modules by slug.
  */
-export async function fetchPublishedCourseBySlug(slug) {
-  const supabase = requireClient()
+export async function fetchPublishedCourseBySlug(slug, { force = false } = {}) {
   const cleanSlug = String(slug || '').trim().toLowerCase()
   if (!cleanSlug) return null
 
-  const { data, error } = await supabase
-    .from('courses')
-    .select(`${COURSE_LIST_COLUMNS}, course_modules(*)`)
-    .eq('slug', cleanSlug)
-    .eq('status', 'published')
-    .maybeSingle()
+  return publishedCoursesCache.getOrFetch(
+    `slug:${cleanSlug}`,
+    async () => {
+      const supabase = requireClient()
+      const { data, error } = await supabase
+        .from('courses')
+        .select(`${COURSE_LIST_COLUMNS}, course_modules(*)`)
+        .eq('slug', cleanSlug)
+        .eq('status', 'published')
+        .maybeSingle()
 
-  if (error) {
-    throw new Error(error.message || 'Failed to load course details from Supabase.')
-  }
+      if (error) {
+        throw new Error(error.message || 'Failed to load course details from Supabase.')
+      }
 
-  if (!data) return null
-  return mapDbCourseToUi(data)
+      if (!data) return null
+      return mapDbCourseToUi(data)
+    },
+    { force }
+  )
 }
 
 /**
@@ -326,6 +345,8 @@ export async function saveCourseWithModules({
       .eq('id', savedCourse.id)
       .single()
 
+    invalidateCoursesCache()
+
     if (refreshErr) {
       return mapDbCourseToUi(savedCourse)
     }
@@ -359,6 +380,7 @@ export async function updateCourseStatus(courseId, status) {
     throw new Error(error.message || 'Failed to update course status.')
   }
 
+  invalidateCoursesCache()
   return mapDbCourseToUi(data)
 }
 
@@ -369,6 +391,8 @@ export async function deleteCourseById(course) {
   if (error) {
     throw new Error(error.message || 'Failed to delete course.')
   }
+
+  invalidateCoursesCache()
 
   if (course.courseImage) {
     await removeCourseImageIfStorage(course.courseImage)

@@ -25,7 +25,7 @@ export function usePublishedEvents() {
     setLoading(true)
     setError('')
     try {
-      const data = await fetchPublishedEvents()
+      const data = await fetchPublishedEvents({ force: true })
       setEvents(data)
     } catch (err) {
       setError(err.message || 'Unable to load events right now.')

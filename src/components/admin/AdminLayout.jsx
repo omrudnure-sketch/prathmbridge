@@ -28,8 +28,6 @@ const ADMIN_NAV_ITEMS = [
 export function AdminLayout({
   activeTab,
   onSelectTab,
-  adminEmail,
-  adminRole,
   onLogout,
   children,
 }) {
@@ -44,7 +42,6 @@ export function AdminLayout({
   })
 
   const activeNav = ADMIN_NAV_ITEMS.find((item) => item.id === activeTab) || ADMIN_NAV_ITEMS[0]
-  const roleLabel = (adminRole || 'admin').replace(/_/g, ' ')
 
   const renderSidebarContent = (isMobile = false) => (
     <div className="flex h-full flex-col justify-between overflow-y-auto bg-[var(--pb-card)]">
@@ -69,9 +66,9 @@ export function AdminLayout({
           )}
         </div>
 
-        {/* Portal Role Subheader */}
+        {/* Portal Subheader */}
         <div className="border-b border-[var(--pb-border)] px-5 py-3">
-          <div className="flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 font-display font-semibold uppercase tracking-[0.12em] text-[var(--pb-muted-soft)]">
               <ShieldCheck
                 className="h-3.5 w-3.5 text-[var(--pb-brand-text)]"
@@ -79,9 +76,6 @@ export function AdminLayout({
                 aria-hidden="true"
               />
               Admin Portal
-            </span>
-            <span className="rounded-full border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--pb-muted)] capitalize">
-              {roleLabel}
             </span>
           </div>
         </div>
@@ -226,15 +220,6 @@ export function AdminLayout({
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            {adminEmail && (
-              <div className="hidden items-center gap-2 rounded-full border border-[var(--pb-border)] bg-[var(--pb-card)] px-3.5 py-1.5 text-xs text-[var(--pb-muted)] sm:inline-flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                <span className="max-w-[190px] truncate font-medium text-[var(--pb-ink)]">
-                  {adminEmail}
-                </span>
-              </div>
-            )}
-
             <button
               type="button"
               onClick={onLogout}

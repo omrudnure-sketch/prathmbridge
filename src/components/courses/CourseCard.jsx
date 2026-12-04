@@ -65,7 +65,7 @@ export function CourseCard({ course, showApplyButton = true }) {
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
         {showApplyButton && (
           <Button
-            to={`/contact?course=${encodeURIComponent(course.title)}`}
+            to={`/apply?course=${encodeURIComponent(course.title)}`}
             variant="primary"
             size="sm"
             className="min-w-[116px] flex-1 rounded-full"

@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Layers } from 'lucide-react'
 import { SITE_CONTENT } from '../../data/siteContent'
 import { usePublishedCourses } from '../../hooks/usePublishedCourses'
 import { AnimatedCounter } from '../ui/AnimatedCounter'
+import { resolvePublicAssetUrl } from '../../utils/assets'
 import { handleCursorSpotlight } from '../../utils/spotlight'
 
 export function ImpactBento() {
@@ -109,7 +110,9 @@ export function ImpactBento() {
         >
           <div className="relative h-full min-h-[280px] w-full overflow-hidden rounded-[22px] bg-[var(--pb-card-subtle)]">
             <img
-              src="/images/engineering-studio.webp"
+              src={resolvePublicAssetUrl('images/engineering-studio-sm.webp')}
+              srcSet={`${resolvePublicAssetUrl('images/engineering-studio-sm.webp')} 640w, ${resolvePublicAssetUrl('images/engineering-studio.webp')} 1024w`}
+              sizes="(max-width: 1024px) 100vw, 42vw"
               alt="College engineering students collaborating on software and robotics builds in the studio"
               width={1024}
               height={576}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AdminAuthContext } from '../hooks/useAdminAuth'
 import {
+  createEphemeralSupabaseClient,
   getSupabaseClient,
   getSupabaseConfigErrorMessage,
   isSupabaseConfigured,
@@ -295,10 +296,57 @@ export function AdminAuthProvider({ children }) {
   }, [])
 
   const updatePassword = useCallback(
-    async (newPassword) => {
+    async (newPassword, { currentPassword, requireCurrentPassword = false } = {}) => {
       const supabase = getSupabaseClient()
       if (!supabase) {
         return { ok: false, message: getSupabaseConfigErrorMessage() }
+      }
+
+      if (requireCurrentPassword || currentPassword !== undefined) {
+        const cleanCurrent = String(currentPassword || '')
+        if (!cleanCurrent) {
+          return {
+            ok: false,
+            message: 'Please enter your current password to verify your identity.',
+          }
+        }
+
+        let activeUser = user
+        if (!activeUser?.email || !activeUser?.id) {
+          const { data: userData } = await supabase.auth.getUser()
+          activeUser = userData?.user || null
+        }
+
+        if (!activeUser?.email) {
+          return {
+            ok: false,
+            message: 'Unable to verify your active administrator session. Please sign in again.',
+          }
+        }
+
+        const verifyClient = createEphemeralSupabaseClient()
+        if (!verifyClient) {
+          return { ok: false, message: getSupabaseConfigErrorMessage() }
+        }
+
+        const { data: verifyData, error: verifyError } =
+          await verifyClient.auth.signInWithPassword({
+            email: activeUser.email,
+            password: cleanCurrent,
+          })
+
+        await verifyClient.auth.signOut().catch(() => {})
+
+        if (
+          verifyError ||
+          !verifyData?.user?.id ||
+          (activeUser.id && verifyData.user.id !== activeUser.id)
+        ) {
+          return {
+            ok: false,
+            message: 'Current password is incorrect. Please check and try again.',
+          }
+        }
       }
 
       const { data, error } = await supabase.auth.updateUser({ password: newPassword })
@@ -319,7 +367,7 @@ export function AdminAuthProvider({ children }) {
 
       return { ok: true, message: 'Your password has been updated successfully.' }
     },
-    [verifyUserSession, updateRecoveryMode]
+    [user, verifyUserSession, updateRecoveryMode]
   )
 
   const revalidateSession = useCallback(async () => {

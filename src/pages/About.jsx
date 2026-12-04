@@ -9,6 +9,7 @@ import { PageTransition } from '../components/ui/PageTransition'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { Reveal, StaggerGroup, StaggerItem } from '../components/ui/Reveal'
 import { CtaBanner } from '../components/layout/CtaBanner'
+import { resolvePublicAssetUrl } from '../utils/assets'
 
 export default function About() {
   const seoCollector = useSeoCollector()
@@ -82,7 +83,9 @@ export default function About() {
               <div className="overflow-hidden rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-canvas)] shadow-[0_16px_40px_-20px_rgba(15,33,58,0.14)]">
                 <div className="aspect-[16/10] w-full">
                   <img
-                    src="/images/engineering-studio.webp"
+                    src={resolvePublicAssetUrl('images/engineering-studio-sm.webp')}
+                    srcSet={`${resolvePublicAssetUrl('images/engineering-studio-sm.webp')} 640w, ${resolvePublicAssetUrl('images/engineering-studio.webp')} 1024w`}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                     alt="Students collaborating on software and robotics engineering projects"
                     width={1024}
                     height={576}

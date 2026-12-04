@@ -13,6 +13,26 @@ import {
 } from '../lib/eventMapper.js'
 import { isSafeHttpUrl, validateEventImageFile } from '../lib/eventValidation.js'
 import { isStorageObjectPath } from './coursesService.js'
+import { createTtlCache } from '../utils/ttlCache.js'
+
+const publishedEventsCache = createTtlCache({ ttlMs: 60_000 })
+
+export function seedPublishedEventsCache(events) {
+  if (Array.isArray(events) && events.length > 0) {
+    publishedEventsCache.seed('list', events)
+  }
+}
+
+export function seedPublishedEventBySlugCache(slug, eventObj) {
+  const cleanSlug = String(slug || '').trim().toLowerCase()
+  if (cleanSlug && eventObj) {
+    publishedEventsCache.seed(`slug:${cleanSlug}`, eventObj)
+  }
+}
+
+export function invalidateEventsCache() {
+  publishedEventsCache.invalidate()
+}
 
 const EVENT_COLUMNS =
   'id, title, slug, short_description, description, category, banner_url, start_date, end_date, start_time, end_time, registration_deadline, venue, online_details, event_mode, eligibility, team_size, technologies, registration_url, organiser, contact_information, rules, schedule, faqs, is_featured, status, created_by, updated_by, created_at, updated_at'
@@ -101,40 +121,52 @@ export async function removeEventImagesIfStorage(imagePaths = []) {
   await supabase.storage.from(EVENT_IMAGES_BUCKET).remove(paths).catch(() => {})
 }
 
-export async function fetchPublishedEvents() {
-  const supabase = requireClient()
-  const { data, error } = await supabase
-    .from('events')
-    .select(EVENT_FULL_SELECT)
-    .neq('status', 'Draft')
-    .order('start_date', { ascending: true })
-    .order('created_at', { ascending: false })
+export async function fetchPublishedEvents({ force = false } = {}) {
+  return publishedEventsCache.getOrFetch(
+    'list',
+    async () => {
+      const supabase = requireClient()
+      const { data, error } = await supabase
+        .from('events')
+        .select(EVENT_FULL_SELECT)
+        .neq('status', 'Draft')
+        .order('start_date', { ascending: true })
+        .order('created_at', { ascending: false })
 
-  if (error) {
-    throw new Error(error.message || 'Failed to load events from Supabase.')
-  }
+      if (error) {
+        throw new Error(error.message || 'Failed to load events from Supabase.')
+      }
 
-  return (data || []).map(mapDbEventToUi).map(sanitizeEventForPublicDisplay).filter(Boolean)
+      return (data || []).map(mapDbEventToUi).map(sanitizeEventForPublicDisplay).filter(Boolean)
+    },
+    { force }
+  )
 }
 
-export async function fetchPublishedEventBySlug(slug) {
+export async function fetchPublishedEventBySlug(slug, { force = false } = {}) {
   const cleanSlug = String(slug || '').trim().toLowerCase()
   if (!cleanSlug) return null
 
-  const supabase = requireClient()
-  const { data, error } = await supabase
-    .from('events')
-    .select(EVENT_FULL_SELECT)
-    .eq('slug', cleanSlug)
-    .neq('status', 'Draft')
-    .maybeSingle()
+  return publishedEventsCache.getOrFetch(
+    `slug:${cleanSlug}`,
+    async () => {
+      const supabase = requireClient()
+      const { data, error } = await supabase
+        .from('events')
+        .select(EVENT_FULL_SELECT)
+        .eq('slug', cleanSlug)
+        .neq('status', 'Draft')
+        .maybeSingle()
 
-  if (error) {
-    throw new Error(error.message || 'Failed to load event details from Supabase.')
-  }
+      if (error) {
+        throw new Error(error.message || 'Failed to load event details from Supabase.')
+      }
 
-  if (!data) return null
-  return sanitizeEventForPublicDisplay(mapDbEventToUi(data))
+      if (!data) return null
+      return sanitizeEventForPublicDisplay(mapDbEventToUi(data))
+    },
+    { force }
+  )
 }
 
 export async function fetchAdminEvents() {
@@ -437,6 +469,8 @@ export async function saveEventWithDetails({
       .eq('id', savedId)
       .single()
 
+    invalidateEventsCache()
+
     if (refreshErr) {
       return mapDbEventToUi(savedEventRow)
     }
@@ -460,6 +494,7 @@ export async function updateEventStatus(eventId, status) {
     throw new Error(error.message || 'Failed to update event status.')
   }
 
+  invalidateEventsCache()
   return mapDbEventToUi(data)
 }
 
@@ -482,6 +517,8 @@ export async function deleteEventById(eventObj) {
   if (error) {
     throw new Error(error.message || 'Failed to delete event.')
   }
+
+  invalidateEventsCache()
 
   await removeEventImagesIfStorage(pathsToRemove)
 }

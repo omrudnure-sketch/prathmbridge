@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { cn } from '../../utils/cn'
 
 export function Reveal({
@@ -8,14 +8,20 @@ export function Reveal({
   className,
   as = 'div',
 }) {
+  const prefersReducedMotion = useReducedMotion()
   const Component = motion[as] || motion.div
+
+  if (prefersReducedMotion) {
+    const PlainTag = typeof as === 'string' && motion[as] ? as : 'div'
+    return <PlainTag className={className}>{children}</PlainTag>
+  }
 
   return (
     <Component
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.36, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -23,12 +29,17 @@ export function Reveal({
   )
 }
 
-export function StaggerGroup({ children, className, stagger = 0.06 }) {
+export function StaggerGroup({ children, className, stagger = 0.05 }) {
+  const prefersReducedMotion = useReducedMotion()
+  if (prefersReducedMotion) {
+    return <div className={cn(className)}>{children}</div>
+  }
+
   return (
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: 0.1 }}
       variants={{
         hidden: {},
         visible: {
@@ -45,14 +56,19 @@ export function StaggerGroup({ children, className, stagger = 0.06 }) {
 }
 
 export function StaggerItem({ children, className }) {
+  const prefersReducedMotion = useReducedMotion()
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>
+  }
+
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 14 },
+        hidden: { opacity: 0, y: 12 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
+          transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
         },
       }}
       className={className}

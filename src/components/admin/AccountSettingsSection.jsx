@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { KeyRound, Loader2, ShieldCheck, User } from 'lucide-react'
+import { KeyRound, Loader2, User } from 'lucide-react'
 import { useAdminAuth } from '../../hooks/useAdminAuth'
 import { Button } from '../ui/Button'
 import { AdminNotice, AdminPanel } from './AdminPrimitives'
@@ -12,6 +12,7 @@ import {
 
 export function AccountSettingsSection() {
   const { user, adminProfile, updatePassword } = useAdminAuth()
+  const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [saving, setSaving] = useState(false)
@@ -21,8 +22,22 @@ export function AccountSettingsSection() {
     event.preventDefault()
     setStatus({ type: 'idle', message: '' })
 
+    if (!currentPassword) {
+      setStatus({
+        type: 'error',
+        message: 'Please enter your current password to verify your identity.',
+      })
+      return
+    }
     if (newPassword.length < 8) {
-      setStatus({ type: 'error', message: 'Password must be at least 8 characters long.' })
+      setStatus({ type: 'error', message: 'New password must be at least 8 characters long.' })
+      return
+    }
+    if (newPassword === currentPassword) {
+      setStatus({
+        type: 'error',
+        message: 'New password must be different from your current password.',
+      })
       return
     }
     if (newPassword !== confirmPassword) {
@@ -32,9 +47,13 @@ export function AccountSettingsSection() {
 
     setSaving(true)
     try {
-      const result = await updatePassword(newPassword)
+      const result = await updatePassword(newPassword, {
+        currentPassword,
+        requireCurrentPassword: true,
+      })
       if (result.ok) {
         setStatus({ type: 'success', message: result.message })
+        setCurrentPassword('')
         setNewPassword('')
         setConfirmPassword('')
       } else {
@@ -62,17 +81,6 @@ export function AccountSettingsSection() {
 
         <dl className="divide-y divide-[var(--pb-border)] text-sm">
           <div className="py-3.5">
-            <dt className="text-xs font-medium text-[var(--pb-muted-soft)]">Email Address</dt>
-            <dd className="mt-1 break-all font-medium text-[var(--pb-ink)]">{user?.email || '—'}</dd>
-          </div>
-          <div className="py-3.5">
-            <dt className="text-xs font-medium text-[var(--pb-muted-soft)]">Authorised Role</dt>
-            <dd className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--pb-brand-border)] bg-[var(--pb-brand-tint)] px-3 py-0.5 text-xs font-semibold text-[var(--pb-brand-text)] capitalize">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              {(adminProfile?.role || 'admin').replace(/_/g, ' ')}
-            </dd>
-          </div>
-          <div className="py-3.5">
             <dt className="text-xs font-medium text-[var(--pb-muted-soft)]">User UUID</dt>
             <dd className="mt-1 break-all font-mono text-xs text-[var(--pb-muted)]">
               {adminProfile?.id || user?.id || '—'}
@@ -98,7 +106,7 @@ export function AccountSettingsSection() {
             <span className={ADMIN_SECTION_TITLE_CLASS}>Change Password</span>
           </h2>
           <p className="mt-0.5 text-xs text-[var(--pb-muted)]">
-            Update your Supabase Auth password securely.
+            Verify your current password before setting a new password.
           </p>
         </div>
 
@@ -114,6 +122,22 @@ export function AccountSettingsSection() {
 
         <form onSubmit={handlePasswordChange} noValidate className="mt-6 space-y-4">
           <div>
+            <label htmlFor="settings-current-password" className={ADMIN_LABEL_CLASS}>
+              Current Password
+            </label>
+            <input
+              id="settings-current-password"
+              type="password"
+              required
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="Enter your current password"
+              className={adminFieldClass(false)}
+            />
+          </div>
+
+          <div>
             <label htmlFor="settings-new-password" className={ADMIN_LABEL_CLASS}>
               New Password
             </label>
@@ -122,6 +146,7 @@ export function AccountSettingsSection() {
               type="password"
               required
               minLength={8}
+              autoComplete="new-password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimum 8 characters"
@@ -138,6 +163,7 @@ export function AccountSettingsSection() {
               type="password"
               required
               minLength={8}
+              autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter new password"

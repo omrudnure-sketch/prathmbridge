@@ -1,13 +1,12 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { ArrowUpRight, Bot, BrainCircuit, Code2, Cpu, Database, Layers } from 'lucide-react'
+import { ArrowUpRight, BrainCircuit, Code2, Cpu, Database, Layers } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SITE_CONTENT } from '../../data/siteContent'
 import { cn } from '../../utils/cn'
 
 const TAB_ICONS = {
   'ai-ml': BrainCircuit,
-  'ai-agents': Bot,
   software: Code2,
   'data-science': Database,
   robotics: Cpu,
@@ -49,14 +48,7 @@ export function PlatformShowcase() {
     <section ref={containerRef} className="px-4 py-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         {/* Lush Cyan-Blue-Indigo Gradient Container matching reference frame 00:10-00:12 */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 1, y: 40, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={
-            prefersReducedMotion ? { duration: 0 } : { duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }
-          }
-          className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#22D3EE] via-[#3B82F6] to-[#6366F1] p-4 shadow-[0_28px_70px_-28px_rgba(37,99,235,0.45)] sm:rounded-[34px] sm:p-8 lg:p-12"
-        >
+        <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#22D3EE] via-[#3B82F6] to-[#6366F1] p-4 shadow-[0_28px_70px_-28px_rgba(37,99,235,0.45)] sm:rounded-[34px] sm:p-8 lg:p-12">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_15%,rgba(255,255,255,0.35),transparent_48%)]"
@@ -70,7 +62,7 @@ export function PlatformShowcase() {
             <div className="grid grid-cols-1 lg:grid-cols-12">
               {/* Left Obsidian Sidebar */}
               <div className="bg-[#111318] p-5 text-white lg:col-span-3 lg:p-6">
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <div className="flex items-center border-b border-white/10 pb-4">
                   <div className="flex items-center gap-2.5">
                     <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] text-white">
                       <Layers className="h-4 w-4" aria-hidden="true" />
@@ -79,9 +71,6 @@ export function PlatformShowcase() {
                       Learning Hub
                     </span>
                   </div>
-                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-display text-[10px] font-semibold tracking-wide tabular-nums text-cyan-300">
-                    v2.0
-                  </span>
                 </div>
 
                 <p className="mt-5 font-display text-[10px] font-bold uppercase tracking-widest text-slate-400">
@@ -231,7 +220,7 @@ export function PlatformShowcase() {
               </div>
             </div>
           </motion.div>
-        </motion.div>
+        </div>
       </div>
     </section>
   )

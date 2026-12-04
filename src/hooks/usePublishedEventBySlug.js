@@ -40,7 +40,7 @@ export function usePublishedEventBySlug(slug, initialEvent = null) {
     setLoading(true)
     setError('')
     try {
-      const data = await fetchPublishedEventBySlug(cleanSlug)
+      const data = await fetchPublishedEventBySlug(cleanSlug, { force: true })
       setEvent(data)
     } catch (err) {
       setError(err.message || 'Unable to load event details right now.')

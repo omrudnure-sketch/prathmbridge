@@ -48,14 +48,17 @@ test('Local SQLite Supabase server enforces RLS, Storage, Course CRUD, and Enqui
   assert.match(allowHeaders, /accept-profile/)
   assert.match(allowHeaders, /content-profile/)
 
-  // 1. Anon sees 22 seeded published courses and modules
+  // 1. Anon sees 23 seeded published courses (including AI & Machine Learning) and modules
   const { data: pubCourses, error: pubErr } = await anonClient
     .from('courses')
     .select('id, title, slug, status, course_modules(*)')
     .order('display_order', { ascending: true })
   assert.equal(pubErr, null)
-  assert.equal(pubCourses.length, 22)
+  assert.equal(pubCourses.length, 23)
   assert.equal(pubCourses[0].course_modules.length, 4)
+  const aimlCourse = pubCourses.find((c) => c.slug === 'ai-and-machine-learning')
+  assert.ok(aimlCourse)
+  assert.equal(aimlCourse.course_modules.length, 4)
 
   // 2. Anon cannot read enquiries or write courses
   const { error: anonEnqErr } = await anonClient.from('enquiries').select('*')

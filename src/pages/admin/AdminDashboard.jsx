@@ -20,7 +20,7 @@ export default function AdminDashboard() {
   })
 
   const navigate = useNavigate()
-  const { user, adminProfile, signOut } = useAdminAuth()
+  const { signOut } = useAdminAuth()
   const [searchParams, setSearchParams] = useSearchParams()
 
   const rawTab = searchParams.get('tab')
@@ -52,8 +52,6 @@ export default function AdminDashboard() {
     <AdminLayout
       activeTab={activeTab}
       onSelectTab={handleSelectTab}
-      adminEmail={user?.email || ''}
-      adminRole={adminProfile?.role || 'admin'}
       onLogout={handleLogout}
     >
       {activeTab === 'overview' && (
