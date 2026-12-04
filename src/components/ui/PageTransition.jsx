@@ -1,12 +1,14 @@
-import { motion, useScroll, useSpring } from 'framer-motion'
+import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 
 export function PageTransition({ children }) {
+  const prefersReducedMotion = useReducedMotion()
+
   return (
     <motion.div
-      initial={{ opacity: 1, y: 18 }}
+      initial={prefersReducedMotion ? false : { opacity: 1, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.44, ease: [0.16, 1, 0.3, 1] }}
+      exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>
@@ -14,12 +16,15 @@ export function PageTransition({ children }) {
 }
 
 export function ScrollProgressBar() {
+  const prefersReducedMotion = useReducedMotion()
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 220,
     damping: 32,
     restDelta: 0.001,
   })
+
+  if (prefersReducedMotion) return null
 
   return (
     <motion.div

@@ -1,6 +1,6 @@
 export const SITE_CONTENT = {
   brand: {
-    name: 'PrathamBridge',
+    name: 'PrathmBridge',
     shortTagline: 'Campus to Industry Engineering',
     isLogoPlaceholder: true,
     copyrightYear: new Date().getFullYear(),
@@ -19,6 +19,7 @@ export const SITE_CONTENT = {
     { label: 'Home', path: '/' },
     { label: 'About Us', path: '/about' },
     { label: 'Courses', path: '/courses' },
+    { label: 'Events & Hackathons', path: '/events' },
     { label: 'Placements', path: '/placements' },
     { label: 'Contact', path: '/contact' },
   ],
@@ -30,14 +31,14 @@ export const SITE_CONTENT = {
     headlineLine2Start: 'for your',
     headlineLine2End: 'Tech Career',
     subheadline:
-      'PrathamBridge bridges classroom theory and real engineering through AI & ML, AI Agents, Software Development, Data Science, and Robotics.',
+      'At PrathmBridge, you learn by doing. Build real-world skills in AI, software development, data science and robotics through hands-on projects and practical experience.',
     primaryCta: { label: 'Explore Programs', to: '/courses' },
-    secondaryCta: { label: 'Apply Now', to: '/#apply' },
+    secondaryCta: { label: 'Apply Now', to: '/contact' },
   },
 
   platformShowcase: {
     eyebrow: 'Learning Workspace',
-    title: 'Inside the PrathamBridge Engineering Flow',
+    title: 'Inside the PrathmBridge Engineering Flow',
     tabs: [
       {
         id: 'ai-ml',
@@ -94,7 +95,7 @@ export const SITE_CONTENT = {
 
   trustIntro: {
     eyebrow: 'About Us',
-    title: 'PrathamBridge is an engineering-first learning platform built for college students.',
+    title: 'PrathmBridge is an engineering-first learning platform built for college students.',
     subheadline: 'Designed for an AI-first tech world',
     lead: 'We turn university theory into verifiable software, AI workflows, data systems, and career readiness.',
     floatingPills: [
@@ -163,7 +164,7 @@ export const SITE_CONTENT = {
     domains: [
       {
         id: 'ai-ml',
-        tag: '01 · Intelligence',
+        tag: 'Intelligence',
         title: 'Artificial Intelligence & ML',
         description:
           'Model training, feature engineering, evaluation metrics, and applied machine learning workflows.',
@@ -172,7 +173,7 @@ export const SITE_CONTENT = {
       },
       {
         id: 'ai-agents',
-        tag: '02 · Automation',
+        tag: 'Automation',
         title: 'AI Automation & AI Agents',
         description:
           'Design automated multi-step reasoning pipelines, API tool-calling agents, and workflow orchestration.',
@@ -181,7 +182,7 @@ export const SITE_CONTENT = {
       },
       {
         id: 'software',
-        tag: '03 · Engineering',
+        tag: 'Engineering',
         title: 'Software Development',
         description:
           'End-to-end FullStack, Frontend, Mobile, and core CS systems built with clean architecture.',
@@ -190,7 +191,7 @@ export const SITE_CONTENT = {
       },
       {
         id: 'data',
-        tag: '04 · Analytics',
+        tag: 'Analytics',
         title: 'Data Science & Analytics',
         description:
           'Transform raw datasets into statistical insights, SQL pipelines, and clear visual narratives.',
@@ -199,7 +200,7 @@ export const SITE_CONTENT = {
       },
       {
         id: 'robotics',
-        tag: '05 · Systems',
+        tag: 'Systems',
         title: 'Robotics & Automation',
         description:
           'Combine C programming, control logic, sensor integration, and automated hardware workflows.',
@@ -220,7 +221,6 @@ export const SITE_CONTENT = {
         headline: 'Core Concepts First',
         description:
           'Master computer science fundamentals, AI logic, and architecture without skipping the why.',
-        outcome: 'Strong mental models',
       },
       {
         step: '02',
@@ -228,7 +228,6 @@ export const SITE_CONTENT = {
         headline: 'Practical Stack Projects',
         description:
           'Apply every module immediately by building APIs, UIs, AI workflows, and real apps.',
-        outcome: 'Verified GitHub builds',
       },
       {
         step: '03',
@@ -236,7 +235,6 @@ export const SITE_CONTENT = {
         headline: 'DSA & Debugging Drills',
         description:
           'Sharpen algorithmic thinking, SQL fluency, and problem solving under real constraints.',
-        outcome: 'Technical assessment fluency',
       },
       {
         step: '04',
@@ -244,7 +242,6 @@ export const SITE_CONTENT = {
         headline: 'Career & Interview Prep',
         description:
           'Refine capstones, technical resumes, and live project walkthroughs for engineering interviews.',
-        outcome: 'Job-ready confidence',
       },
     ],
   },
@@ -306,16 +303,14 @@ export const SITE_CONTENT = {
   testimonials: [],
 
   about: {
-    eyebrow: 'About PrathamBridge',
+    eyebrow: 'About PrathmBridge',
     title: 'Closing the Gap Between Campus & Industry.',
     intro:
       'Practical technical education designed to turn college students into confident, project-ready engineers.',
     story: {
-      isPlaceholder: true,
       heading: 'Our Purpose',
-      badge: 'DEV Placeholder — Pending Founder Story',
       paragraphs: [
-        'PrathamBridge focuses on closing a practical gap in higher education: students learn degree fundamentals but need guided practice building real software and AI systems.',
+        'PrathmBridge focuses on closing a practical gap in higher education: students learn degree fundamentals but need guided practice building real software and AI systems.',
         'We unify CS fundamentals, modern development stacks, AI & automation, data systems, and career prep into clear, hands-on learning tracks.',
       ],
     },
@@ -385,7 +380,7 @@ export const SITE_CONTENT = {
     eyebrow: 'Get Started',
     title: 'Ready to Build Industry-Ready Skills?',
     description:
-      'Browse our 22 technical programs or send an enquiry for upcoming batch guidance.',
+      'Browse our technical programs or send an enquiry for upcoming batch guidance.',
     primaryCta: { label: 'Browse All Courses', to: '/courses' },
     secondaryCta: { label: 'Apply Now', to: '/contact' },
   },
@@ -397,6 +392,7 @@ export const SITE_CONTENT = {
       { label: 'Home', path: '/' },
       { label: 'About Us', path: '/about' },
       { label: 'Courses', path: '/courses' },
+      { label: 'Events & Hackathons', path: '/events' },
       { label: 'Placements', path: '/placements' },
       { label: 'Contact Us', path: '/contact' },
       { label: 'Privacy Policy', path: '/privacy-policy' },

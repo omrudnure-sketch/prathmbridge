@@ -1,6 +1,5 @@
-import { COURSES } from './courses'
-import { PLACEMENTS_CONTENT } from './placements'
-import { SITE_CONTENT } from './siteContent'
+import { PLACEMENTS_CONTENT } from './placements.js'
+import { SITE_CONTENT } from './siteContent.js'
 
 export function normalizeSiteUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return ''
@@ -27,38 +26,38 @@ export function buildMetaDescription(primaryText, maxLen = 158) {
 }
 
 const COURSE_TITLE_OVERRIDES = {
-  dsa: 'DSA Course — Algorithms & Interview Prep | PrathamBridge',
-  devops: 'DevOps Course — Linux, Docker & CI/CD | PrathamBridge',
-  rdbms: 'RDBMS & SQL Database Engineering Course | PrathamBridge',
-  'ui-ux': 'UI / UX Design & Prototyping Course | PrathamBridge',
-  'core-java': 'Core Java OOP & Foundations Course | PrathamBridge',
-  'advance-java': 'Advance Java, JDBC & MVC Web Course | PrathamBridge',
-  'c-programming': 'C Programming & Memory Logic Course | PrathamBridge',
-  'data-analyst': 'Data Analyst — SQL & BI Dashboards | PrathamBridge',
-  'cyber-security': 'Cyber Security & OWASP Defense Course | PrathamBridge',
-  'digital-marketing': 'Digital Marketing, SEO & Analytics | PrathamBridge',
-  'data-science-and-ai': 'Data Science & AI Modeling Course | PrathamBridge',
+  dsa: 'DSA Course — Algorithms & Interview Prep | PrathmBridge',
+  devops: 'DevOps Course — Linux, Docker & CI/CD | PrathmBridge',
+  rdbms: 'RDBMS & SQL Database Engineering Course | PrathmBridge',
+  'ui-ux': 'UI / UX Design & Prototyping Course | PrathmBridge',
+  'core-java': 'Core Java OOP & Foundations Course | PrathmBridge',
+  'advance-java': 'Advance Java, JDBC & MVC Web Course | PrathmBridge',
+  'c-programming': 'C Programming & Memory Logic Course | PrathmBridge',
+  'data-analyst': 'Data Analyst — SQL & BI Dashboards | PrathmBridge',
+  'cyber-security': 'Cyber Security & OWASP Defense Course | PrathmBridge',
+  'digital-marketing': 'Digital Marketing, SEO & Analytics | PrathmBridge',
+  'data-science-and-ai': 'Data Science & AI Modeling Course | PrathmBridge',
 }
 
 export function buildCourseSeoTitle(course) {
-  if (!course) return 'Course Not Found | PrathamBridge'
+  if (!course) return 'Course Not Found | PrathmBridge'
   if (COURSE_TITLE_OVERRIDES[course.slug]) {
     return COURSE_TITLE_OVERRIDES[course.slug]
   }
-  const candidate = `${course.title} Course | PrathamBridge`
+  const candidate = `${course.title} Course | PrathmBridge`
   if (candidate.length <= 60) return candidate
-  return `${course.title} | PrathamBridge`
+  return `${course.title} | PrathmBridge`
 }
 
 export function buildCourseSeoDescription(course) {
   if (!course) {
-    return 'Requested course was not found on PrathamBridge. Browse all 22 practical software, data, mobile, and core CS programs.'
+    return 'Requested course was not found on PrathmBridge. Browse our full catalogue of practical software, data, mobile, and core CS programs.'
   }
   // Keep every course description complete (no trailing ellipsis) and bounded under 158 chars
   const withPrefix = `${course.title}: ${course.overview}`
   if (withPrefix.length <= 156) return withPrefix
   if (course.overview.length <= 156) return course.overview
-  return `${course.shortDescription} Build real capstone projects at PrathamBridge.`
+  return `${course.shortDescription} Build real capstone projects at PrathmBridge.`
 }
 
 function buildAbsoluteUrl(siteUrl, path) {
@@ -166,8 +165,9 @@ export function buildCourseSchema(course, siteUrl) {
   return schema
 }
 
-export function buildCoursesCollectionSchemas(siteUrl) {
-  const listItems = COURSES.map((course, idx) => {
+export function buildCoursesCollectionSchemas(siteUrl, courses = []) {
+  const safeCourses = Array.isArray(courses) ? courses : []
+  const listItems = safeCourses.map((course, idx) => {
     const itemUrl = buildAbsoluteUrl(siteUrl, `/courses/${course.slug}`)
     return {
       '@type': 'ListItem',
@@ -188,12 +188,114 @@ export function buildCoursesCollectionSchemas(siteUrl) {
     {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: 'PrathamBridge Courses & Technical Programs',
+      name: 'PrathmBridge Courses & Technical Programs',
       description:
-        'Explore 22 industry-aligned technical programs across FullStack Development, Frontend, Mobile, Basic CS, AI, Data Science, DevOps, Security, and UI/UX.',
+        'Explore industry-aligned technical programs across FullStack Development, Frontend, Mobile, Basic CS, AI, Data Science, DevOps, Security, and UI/UX.',
       mainEntity: {
         '@type': 'ItemList',
-        numberOfItems: COURSES.length,
+        numberOfItems: safeCourses.length,
+        itemListElement: listItems,
+      },
+    },
+  ]
+}
+
+export function buildEventSeoTitle(event) {
+  if (!event) return 'Event Not Found | PrathmBridge'
+  return `${event.title} (${event.category}) | Events & Hackathons | PrathmBridge`
+}
+
+export function buildEventSeoDescription(event) {
+  if (!event) {
+    return 'Explore technical workshops, hackathons, webinars, and competitions hosted by PrathmBridge.'
+  }
+  return buildMetaDescription(event.shortDescription || event.description, 158)
+}
+
+export function buildEventSchema(event, siteUrl) {
+  if (!event) return null
+
+  const eventUrl = buildAbsoluteUrl(siteUrl, `/events/${event.slug}`)
+  const attendanceMode =
+    event.eventMode === 'Offline'
+      ? 'https://schema.org/OfflineEventAttendanceMode'
+      : event.eventMode === 'Hybrid'
+        ? 'https://schema.org/MixedEventAttendanceMode'
+        : 'https://schema.org/OnlineEventAttendanceMode'
+
+  const eventStatus =
+    event.status === 'Cancelled'
+      ? 'https://schema.org/EventCancelled'
+      : 'https://schema.org/EventScheduled'
+
+  const location =
+    event.eventMode === 'Online'
+      ? {
+          '@type': 'VirtualLocation',
+          ...(eventUrl ? { url: eventUrl } : {}),
+        }
+      : {
+          '@type': 'Place',
+          name: event.venue || 'PrathmBridge Venue',
+          address: event.venue || 'India',
+        }
+
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: event.title,
+    description: buildEventSeoDescription(event),
+    startDate: event.startDate,
+    ...(event.endDate ? { endDate: event.endDate } : {}),
+    eventAttendanceMode: attendanceMode,
+    eventStatus,
+    location,
+    organizer: {
+      '@type': 'Organization',
+      name: event.organiser || SITE_CONTENT.brand.name,
+      ...(siteUrl ? { url: siteUrl } : {}),
+    },
+  }
+
+  if (event.bannerUrl) {
+    schema.image = [event.bannerUrl]
+  }
+  if (eventUrl) {
+    schema.url = eventUrl
+  }
+
+  return schema
+}
+
+export function buildEventsCollectionSchemas(siteUrl, events = []) {
+  const safeEvents = Array.isArray(events) ? events : []
+  const listItems = safeEvents.map((ev, idx) => {
+    const itemUrl = buildAbsoluteUrl(siteUrl, `/events/${ev.slug}`)
+    return {
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: ev.title,
+      ...(itemUrl ? { url: itemUrl } : {}),
+    }
+  })
+
+  return [
+    buildBreadcrumbSchema(
+      [
+        { name: 'Home', path: '/' },
+        { name: 'Events & Hackathons', path: '/events' },
+      ],
+      siteUrl
+    ),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'PrathmBridge Events, Hackathons & Technical Workshops',
+      description:
+        'Discover upcoming hackathons, workshops, webinars, competitions, and student innovation challenges.',
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: safeEvents.length,
         itemListElement: listItems,
       },
     },
@@ -209,7 +311,17 @@ export function buildHomeSchemas(siteUrl) {
 }
 
 export function resolvePageSeo(
-  { title, exactTitle, description, path = '/', noindex = false, ogType = 'website', schemas = [] },
+  {
+    title,
+    exactTitle,
+    description,
+    path = '/',
+    noindex = false,
+    ogType = 'website',
+    ogImage: customOgImage,
+    ogImageAlt: customOgImageAlt,
+    schemas = [],
+  },
   overrideSiteUrl
 ) {
   const siteUrl = getConfiguredSiteUrl(overrideSiteUrl)
@@ -221,8 +333,9 @@ export function resolvePageSeo(
 
   const cleanDescription = buildMetaDescription(description, 158)
   const canonicalUrl = noindex ? null : buildAbsoluteUrl(siteUrl, path)
-  const shareImagePath = '/images/hero-editorial.jpg'
-  const ogImage = siteUrl ? `${siteUrl}${shareImagePath}` : shareImagePath
+  const shareImagePath = '/images/engineering-studio.webp'
+  const fallbackOgImage = siteUrl ? `${siteUrl}${shareImagePath}` : shareImagePath
+  const ogImage = customOgImage || fallbackOgImage
 
   return {
     title: resolvedTitle,
@@ -233,7 +346,8 @@ export function resolvePageSeo(
     ogSiteName: SITE_CONTENT.brand.name,
     ogLocale: 'en_US',
     ogImage,
-    ogImageAlt: 'PrathamBridge technical learning environment and engineering programs',
+    ogImageAlt:
+      customOgImageAlt || 'PrathmBridge technical learning environment and engineering programs',
     ogUrl: canonicalUrl,
     twitterCard: 'summary_large_image',
     schemas: noindex ? [] : schemas,
@@ -243,17 +357,30 @@ export function resolvePageSeo(
 export const STATIC_INDEXABLE_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/courses', priority: '0.9', changefreq: 'weekly' },
+  { path: '/events', priority: '0.85', changefreq: 'weekly' },
   { path: '/about', priority: '0.8', changefreq: 'monthly' },
   { path: '/placements', priority: '0.8', changefreq: 'monthly' },
   { path: '/contact', priority: '0.8', changefreq: 'monthly' },
   { path: '/privacy-policy', priority: '0.4', changefreq: 'yearly' },
+  { path: '/licenses', priority: '0.3', changefreq: 'yearly' },
 ]
 
-export const ALL_INDEXABLE_ROUTES = [
-  ...STATIC_INDEXABLE_ROUTES,
-  ...COURSES.map((course) => ({
+export function getAllIndexableRoutes(courses = [], events = []) {
+  const dynamicCourseRoutes = (courses || []).map((course) => ({
     path: `/courses/${course.slug}`,
     priority: '0.7',
     changefreq: 'monthly',
-  })),
-]
+  }))
+
+  const dynamicEventRoutes = (events || [])
+    .filter((ev) => ev && ev.slug && ev.status !== 'Draft')
+    .map((ev) => ({
+      path: `/events/${ev.slug}`,
+      priority: '0.75',
+      changefreq: 'weekly',
+    }))
+
+  return [...STATIC_INDEXABLE_ROUTES, ...dynamicCourseRoutes, ...dynamicEventRoutes]
+}
+
+export const ALL_INDEXABLE_ROUTES = STATIC_INDEXABLE_ROUTES

@@ -1,4 +1,4 @@
-PRATHAMBRIDGE WEBSITE — THIRD-PARTY OPEN SOURCE SOFTWARE NOTICES
+PRATHMBRIDGE WEBSITE — THIRD-PARTY OPEN SOURCE SOFTWARE NOTICES
 ==================================================================
 This application bundles the following third-party open-source packages (excluding TypeScript type-only @types packages):
 

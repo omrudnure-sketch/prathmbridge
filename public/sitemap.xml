@@ -25,4 +25,8 @@
     <loc>https://YOUR_PRODUCTION_DOMAIN.example/privacy-policy</loc>
     <priority>0.4</priority>
   </url>
+  <url>
+    <loc>https://YOUR_PRODUCTION_DOMAIN.example/licenses</loc>
+    <priority>0.3</priority>
+  </url>
 </urlset>

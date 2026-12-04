@@ -12,6 +12,16 @@
     Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
 
 [[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/admin"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
@@ -27,9 +37,29 @@
   [context.branch-deploy.headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
-# True HTTP 404 for unknown URLs (static routes like /about and /courses/:slug resolve cleanly first)
+# SPA client fallbacks for admin portal and dynamically published course pages
+[[redirects]]
+  from = "/admin"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/courses/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/events/*"
+  to = "/index.html"
+  status = 200
+
+# True HTTP 404 for unknown URLs (static routes resolve cleanly first)
 [[redirects]]
   from = "/*"
   to = "/404.html"
   status = 404
-

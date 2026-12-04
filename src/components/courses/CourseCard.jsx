@@ -28,7 +28,7 @@ export function CourseCard({ course, showApplyButton = true }) {
       {/* Top 16:9 Language / Course Visual */}
       <Link
         to={`/courses/${course.slug}`}
-        className="block overflow-hidden rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] focus:outline-none"
+        className="block overflow-hidden rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-card-subtle)]"
         aria-label={`View details for ${course.title}`}
       >
         <div className="aspect-[16/9] w-full overflow-hidden">
@@ -38,6 +38,7 @@ export function CourseCard({ course, showApplyButton = true }) {
             width={640}
             height={360}
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           />
         </div>
@@ -50,7 +51,7 @@ export function CourseCard({ course, showApplyButton = true }) {
         </span>
 
         <h3 className="mt-2 font-display text-xl font-bold tracking-tight text-[var(--pb-ink)] transition-colors group-hover:text-[var(--pb-brand-text)]">
-          <Link to={`/courses/${course.slug}`} className="focus:outline-none">
+          <Link to={`/courses/${course.slug}`}>
             {course.title}
           </Link>
         </h3>
@@ -60,14 +61,14 @@ export function CourseCard({ course, showApplyButton = true }) {
         </p>
       </div>
 
-      {/* Centered Side-by-Side Buttons */}
-      <div className="mt-6 flex items-center justify-center gap-3">
+      {/* Centered Side-by-Side Buttons (wrap cleanly on 320px viewports) */}
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
         {showApplyButton && (
           <Button
             to={`/contact?course=${encodeURIComponent(course.title)}`}
             variant="primary"
             size="sm"
-            className="flex-1 rounded-full"
+            className="min-w-[116px] flex-1 rounded-full"
           >
             Enroll Now
           </Button>
@@ -77,10 +78,13 @@ export function CourseCard({ course, showApplyButton = true }) {
           to={`/courses/${course.slug}`}
           variant="secondary"
           size="sm"
-          className="flex-1 rounded-full group/btn"
+          className="min-w-[126px] flex-1 rounded-full group/btn"
         >
           <span>Explore Now</span>
-          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+          <ArrowRight
+            className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5"
+            aria-hidden="true"
+          />
         </Button>
       </div>
     </motion.article>

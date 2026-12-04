@@ -56,6 +56,8 @@ export function useDocumentMeta({
   path = '/',
   noindex = false,
   ogType = 'website',
+  ogImage,
+  ogImageAlt,
   schemas = [],
 }) {
   const seoContext = useSeoCollector()
@@ -73,11 +75,24 @@ export function useDocumentMeta({
           path,
           noindex,
           ogType,
+          ogImage,
+          ogImageAlt,
           schemas: JSON.parse(serializedSchemas),
         },
         overrideSiteUrl
       ),
-    [title, exactTitle, description, path, noindex, ogType, serializedSchemas, overrideSiteUrl]
+    [
+      title,
+      exactTitle,
+      description,
+      path,
+      noindex,
+      ogType,
+      ogImage,
+      ogImageAlt,
+      serializedSchemas,
+      overrideSiteUrl,
+    ]
   )
 
   onResolveSeo?.(resolvedSeo)

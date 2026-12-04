@@ -1,5 +1,8 @@
 # 00 — Project Overview
 
+> [!NOTE]
+> **Implementation Update:** The Supabase backend, Course Management System (`courses`, `course_modules`, `course-images` Storage), Student Enquiry Management (`enquiries`, `submit-enquiry` Edge Function + RPC), and Admin Portal (`/admin`, `/admin/login`, `/admin/dashboard` verified via `admin_profiles`) have been implemented. Refer to [README.md](../README.md) and [supabase/README.md](../supabase/README.md) for deployment and provisioning steps; earlier draft specifications in `docs/05`–`docs/12` reflect the initial pre-course-CMS enquiry-only proposal.
+
 ## 1. Verified Facts (Current Repository State)
 
 - **Project Name:** `PrathamBridge` (package name `prathambridge-1` in `package.json:2`).

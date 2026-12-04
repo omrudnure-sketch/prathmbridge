@@ -6,15 +6,19 @@ import { useInView, useReducedMotion } from 'framer-motion'
  */
 export function AnimatedCounter({ value, suffix = '', prefix = '' }) {
   const ref = useRef(null)
-  const inView = useInView(ref, { once: true, amount: 0.5 })
+  const inView = useInView(ref, { once: true, amount: 0.35 })
   const prefersReducedMotion = useReducedMotion()
   const numericValue = typeof value === 'number' ? value : 0
-  const [display, setDisplay] = useState(0)
+  const [display, setDisplay] = useState(numericValue)
+  const hasAnimatedRef = useRef(false)
 
   useEffect(() => {
-    if (!inView || prefersReducedMotion || typeof value !== 'number') return undefined
+    if (!inView || prefersReducedMotion || typeof value !== 'number' || hasAnimatedRef.current) {
+      return undefined
+    }
+    hasAnimatedRef.current = true
 
-    const duration = 900
+    const duration = 800
     const startTime = performance.now()
     let frameId
 

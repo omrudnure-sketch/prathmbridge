@@ -2,15 +2,18 @@ import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
 import { AppContent } from './App.jsx'
-import { ALL_INDEXABLE_ROUTES } from './data/seo.js'
+import { getAllIndexableRoutes } from './data/seo.js'
 
-export { ALL_INDEXABLE_ROUTES }
+export { getAllIndexableRoutes }
 
-export function getPrerenderRoutes() {
-  return [...ALL_INDEXABLE_ROUTES.map((r) => r.path), '/404']
+export function getPrerenderRoutes(courses = [], events = []) {
+  return [...getAllIndexableRoutes(courses, events).map((r) => r.path), '/404']
 }
 
-export function renderRoute(url, { siteUrl = '' } = {}) {
+export function renderRoute(
+  url,
+  { siteUrl = '', initialCourses = null, initialEvents = null } = {}
+) {
   let capturedSeo = null
   const onResolveSeo = (seo) => {
     capturedSeo = seo
@@ -20,7 +23,7 @@ export function renderRoute(url, { siteUrl = '' } = {}) {
     createElement(
       StaticRouter,
       { location: url },
-      createElement(AppContent, { onResolveSeo, siteUrl })
+      createElement(AppContent, { onResolveSeo, siteUrl, initialCourses, initialEvents })
     )
   )
 
@@ -29,4 +32,3 @@ export function renderRoute(url, { siteUrl = '' } = {}) {
     seo: capturedSeo,
   }
 }
-

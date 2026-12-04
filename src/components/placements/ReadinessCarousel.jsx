@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, FileCheck2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '../../utils/cn'
 
 export function ReadinessCarousel({ items }) {
+  const baseId = useId()
   const prefersReducedMotion = useReducedMotion()
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
+  const tabRefs = useRef([])
 
   useEffect(() => {
     if (prefersReducedMotion || paused || items.length <= 1) return
@@ -18,39 +20,69 @@ export function ReadinessCarousel({ items }) {
 
   const current = items[active] || items[0]
 
+  const handleTabKeyDown = (event, idx) => {
+    if (items.length <= 1) return
+    let nextIndex = null
+    if (event.key === 'ArrowRight') {
+      nextIndex = (idx + 1) % items.length
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (idx - 1 + items.length) % items.length
+    } else if (event.key === 'Home') {
+      nextIndex = 0
+    } else if (event.key === 'End') {
+      nextIndex = items.length - 1
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault()
+      setActive(nextIndex)
+      tabRefs.current[nextIndex]?.focus()
+    }
+  }
+
   return (
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface)] p-5 sm:p-8"
+      style={{ boxShadow: 'var(--pb-card-shadow)' }}
+      className="rounded-[28px] border border-[var(--pb-border)] bg-[var(--pb-card)] p-6 sm:p-8 lg:p-10"
     >
       {/* Interactive step pills */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--pb-border)] pb-5">
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Career readiness pillars">
           {items.map((item, idx) => {
             const selected = idx === active
+            const tabId = `${baseId}-tab-${item.id}`
+            const panelId = `${baseId}-panel-${item.id}`
             return (
               <button
                 key={item.id}
+                ref={(el) => {
+                  tabRefs.current[idx] = el
+                }}
+                id={tabId}
                 type="button"
                 role="tab"
                 aria-selected={selected}
+                aria-controls={panelId}
+                tabIndex={selected ? 0 : -1}
                 onClick={() => setActive(idx)}
+                onKeyDown={(event) => handleTabKeyDown(event, idx)}
                 className={cn(
-                  'relative rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                  'relative rounded-full border px-3.5 py-2 font-sans text-xs font-medium transition-colors cursor-pointer',
                   selected
-                    ? 'border-[var(--pb-brand)] text-white'
-                    : 'border-[var(--pb-border)] bg-[var(--pb-card)] text-[var(--pb-muted)] hover:border-[#94B3D8] hover:text-[var(--pb-ink)]'
+                    ? 'border-[var(--pb-ink)] text-white'
+                    : 'border-[var(--pb-border)] bg-[var(--pb-card-subtle)] text-[var(--pb-muted)] hover:border-[var(--pb-border-strong)] hover:text-[var(--pb-ink)]'
                 )}
               >
                 {selected && (
                   <motion.span
                     layoutId="readiness-carousel-pill"
                     transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                    className="absolute inset-0 -z-0 rounded-full bg-[var(--pb-brand)]"
+                    className="absolute inset-0 -z-0 rounded-full bg-[var(--pb-ink)]"
                   />
                 )}
-                <span className="relative z-10">
+                <span className="relative z-10 tabular-nums">
                   0{idx + 1} · {item.title}
                 </span>
               </button>
@@ -58,66 +90,62 @@ export function ReadinessCarousel({ items }) {
           })}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setActive((prev) => (prev - 1 + items.length) % items.length)}
             aria-label="Previous readiness module"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card)] text-[var(--pb-ink)] hover:border-[var(--pb-brand)] hover:text-[var(--pb-brand-text)] cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] text-[var(--pb-ink)] transition-colors hover:border-[var(--pb-border-strong)] hover:bg-[var(--pb-surface)] cursor-pointer"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => setActive((prev) => (prev + 1) % items.length)}
             aria-label="Next readiness module"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card)] text-[var(--pb-ink)] hover:border-[var(--pb-brand)] hover:text-[var(--pb-brand-text)] cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] text-[var(--pb-ink)] transition-colors hover:border-[var(--pb-border-strong)] hover:bg-[var(--pb-surface)] cursor-pointer"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      {/* Sliding spotlight card */}
-      <div className="mt-6 overflow-hidden">
+      {/* Active module details */}
+      <div className="pt-7">
         <AnimatePresence mode="wait">
           <motion.div
             key={current.id}
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -24 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="grid grid-cols-1 items-center gap-6 rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-card)] p-6 sm:p-8 lg:grid-cols-12"
+            id={`${baseId}-panel-${current.id}`}
+            role="tabpanel"
+            aria-labelledby={`${baseId}-tab-${current.id}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8"
           >
-            <div className="lg:col-span-8">
-              <div className="flex items-center gap-2.5">
-                <span className="rounded-md border border-[var(--pb-teal-border)] bg-[var(--pb-teal-tint)] px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--pb-teal-ink)]">
+            <div className="max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="rounded-md border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] px-2.5 py-1 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--pb-eyebrow)]">
                   {current.status}
                 </span>
-                <span className="font-display text-xs font-semibold tabular-nums text-[var(--pb-muted-soft)]">
+                <span className="font-display text-xs font-medium tabular-nums text-[var(--pb-muted-soft)]">
                   Module 0{active + 1} of 0{items.length}
                 </span>
               </div>
-              <h3 className="mt-4 font-display text-2xl font-bold text-[var(--pb-ink)]">
+              <h3 className="mt-4 font-display text-xl font-semibold tracking-[-0.02em] text-[var(--pb-ink)] sm:text-2xl">
                 {current.title}
               </h3>
-              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[var(--pb-muted)] sm:text-base">
+              <p className="mt-2.5 font-sans text-sm leading-relaxed text-[var(--pb-muted)] sm:text-base">
                 {current.description}
               </p>
             </div>
 
-            <div className="flex items-center justify-center rounded-xl border border-[var(--pb-brand-tint)] bg-gradient-to-br from-[var(--pb-brand-tint)] to-[var(--pb-teal-tint)] p-6 lg:col-span-4">
-              <div className="text-center">
-                <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#24324C] bg-[#141A24] text-[#5EEAD4]">
-                  <FileCheck2 className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <p className="mt-3 font-display text-xs font-bold uppercase tracking-[0.12em] text-[var(--pb-eyebrow)]">
-                  Structured Outcome
-                </p>
-                <p className="mt-1 text-xs font-medium text-[var(--pb-ink)]">
-                  Verified engineering readiness
-                </p>
-              </div>
+            <div
+              aria-hidden="true"
+              className="hidden shrink-0 font-display text-4xl font-semibold tracking-tight tabular-nums text-[var(--pb-border-strong)] sm:block"
+            >
+              0{active + 1}
             </div>
           </motion.div>
         </AnimatePresence>

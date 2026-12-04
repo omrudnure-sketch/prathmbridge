@@ -1,13 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Layers } from 'lucide-react'
 import { SITE_CONTENT } from '../../data/siteContent'
+import { usePublishedCourses } from '../../hooks/usePublishedCourses'
 import { AnimatedCounter } from '../ui/AnimatedCounter'
 import { handleCursorSpotlight } from '../../utils/spotlight'
 
 export function ImpactBento() {
   const prefersReducedMotion = useReducedMotion()
-  const slides = SITE_CONTENT.impactShowcase.slides
+  const { courses } = usePublishedCourses()
+  const slides = useMemo(() => {
+    return SITE_CONTENT.impactShowcase.slides.map((slide, idx) =>
+      idx === 0 && courses.length > 0 ? { ...slide, value: courses.length } : slide
+    )
+  }, [courses.length])
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
 
@@ -77,17 +83,17 @@ export function ImpactBento() {
                 type="button"
                 onClick={() => setIndex((prev) => (prev - 1 + slides.length) % slides.length)}
                 aria-label="Previous metric"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/25 cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/25 cursor-pointer"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => setIndex((prev) => (prev + 1) % slides.length)}
                 aria-label="Next metric"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/25 cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/25 cursor-pointer"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -101,19 +107,17 @@ export function ImpactBento() {
           style={{ boxShadow: 'var(--pb-card-shadow)' }}
           className="cursor-spotlight-card group relative overflow-hidden rounded-[30px] border border-[var(--pb-border)] bg-[var(--pb-card)] p-3 lg:col-span-5"
         >
-          <div className="relative h-full min-h-[280px] w-full overflow-hidden rounded-[22px] bg-[#F8FAFC]">
+          <div className="relative h-full min-h-[280px] w-full overflow-hidden rounded-[22px] bg-[var(--pb-card-subtle)]">
             <img
-              src="/images/hero-editorial.jpg"
-              srcSet="/images/hero-editorial-sm.jpg 720w, /images/hero-editorial.jpg 1200w"
-              sizes="(max-width: 1024px) 100vw, 40vw"
-              alt="College engineering students collaborating on software architecture and project builds"
-              width={1200}
-              height={896}
+              src="/images/engineering-studio.webp"
+              alt="College engineering students collaborating on software and robotics builds in the studio"
+              width={1024}
+              height={576}
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              className="h-full w-full object-cover object-[50%_20%] transition-transform duration-500 group-hover:scale-[1.03]"
             />
-            <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/40 bg-white/90 px-4 py-3 backdrop-blur-md dark:border-white/15 dark:bg-[#0B1220]/90">
+            <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/40 bg-white/90 px-4 py-3 backdrop-blur-md">
               <p className="font-display text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--pb-eyebrow)]">
                 Applied Engineering Studio
               </p>

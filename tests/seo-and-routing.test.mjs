@@ -1,0 +1,138 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import {
+  STATIC_INDEXABLE_ROUTES,
+  buildCourseSchema,
+  buildCoursesCollectionSchemas,
+  buildEventSchema,
+  buildEventsCollectionSchemas,
+  getAllIndexableRoutes,
+  resolvePageSeo,
+} from '../src/data/seo.js'
+import {
+  RAW_THIRD_PARTY_LICENSES_TEXT,
+  THIRD_PARTY_LICENSES,
+} from '../src/data/thirdPartyLicenses.js'
+
+const ROOT_DIR = path.resolve(import.meta.dirname, '..')
+
+test('SEO metadata isolates admin routes with noindex and excludes them from sitemap routes', () => {
+  const adminSeo = resolvePageSeo({
+    exactTitle: 'Admin Dashboard | PrathamBridge',
+    description: 'Admin panel',
+    path: '/admin/dashboard',
+    noindex: true,
+    schemas: [{ '@type': 'WebPage' }],
+  })
+
+  assert.equal(adminSeo.robots, 'noindex, nofollow')
+  assert.equal(adminSeo.canonicalUrl, null)
+  assert.deepEqual(adminSeo.schemas, [])
+
+  const routes = getAllIndexableRoutes(
+    [{ slug: 'java-fullstack-development', title: 'Java' }],
+    [
+      { slug: 'ai-hackathon-2026', title: 'AI Hackathon', status: 'Registration Open' },
+      { slug: 'secret-draft', title: 'Secret Draft', status: 'Draft' },
+    ]
+  )
+  assert.ok(routes.every((r) => !r.path.startsWith('/admin')))
+  assert.equal(STATIC_INDEXABLE_ROUTES.length, 8)
+  assert.ok(routes.some((r) => r.path === '/licenses'))
+  assert.ok(routes.some((r) => r.path === '/events'))
+  assert.ok(routes.some((r) => r.path === '/events/ai-hackathon-2026'))
+  assert.ok(!routes.some((r) => r.path === '/events/secret-draft'))
+
+  const eventsCollection = buildEventsCollectionSchemas('https://prathambridge.com', [
+    { slug: 'ai-hackathon-2026', title: 'AI Hackathon' },
+  ])
+  assert.equal(eventsCollection[1].mainEntity.numberOfItems, 1)
+
+  const eventSchema = buildEventSchema(
+    {
+      slug: 'ai-hackathon-2026',
+      title: 'AI Hackathon',
+      shortDescription: 'Build practical AI solutions.',
+      startDate: '2026-12-20',
+      endDate: '2026-12-21',
+      eventMode: 'Online',
+      status: 'Registration Open',
+      organiser: 'PrathamBridge',
+    },
+    'https://prathambridge.com'
+  )
+  assert.equal(eventSchema['@type'], 'Event')
+  assert.equal(eventSchema.eventAttendanceMode, 'https://schema.org/OnlineEventAttendanceMode')
+  assert.equal(eventSchema.url, 'https://prathambridge.com/events/ai-hackathon-2026')
+
+  const collectionSchemas = buildCoursesCollectionSchemas('https://prathambridge.com', [
+    { slug: 'dsa', title: 'DSA', overview: 'Algorithms', skillsGained: ['Big-O'] },
+  ])
+  assert.equal(collectionSchemas[1].mainEntity.numberOfItems, 1)
+
+  const courseSchema = buildCourseSchema(
+    { slug: 'dsa', title: 'DSA', overview: 'Algorithms', skillsGained: ['Big-O'] },
+    'https://prathambridge.com'
+  )
+  assert.equal(courseSchema.url, 'https://prathambridge.com/courses/dsa')
+})
+
+test('Generated robots.txt, sitemap.xml, vercel.json, and netlify.toml enforce admin isolation and SPA routing', () => {
+  const publicRobots = fs.readFileSync(path.join(ROOT_DIR, 'public/robots.txt'), 'utf8')
+  assert.match(publicRobots, /Disallow: \/admin/)
+
+  const vercelJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'vercel.json'), 'utf8'))
+  assert.ok(vercelJson.rewrites.some((r) => r.source === '/admin' && r.destination === '/index.html'))
+  assert.ok(
+    vercelJson.rewrites.some((r) => r.source === '/admin/(.*)' && r.destination === '/index.html')
+  )
+  assert.ok(
+    vercelJson.rewrites.some((r) => r.source === '/courses/(.*)' && r.destination === '/index.html')
+  )
+  assert.ok(
+    vercelJson.rewrites.some((r) => r.source === '/events/(.*)' && r.destination === '/index.html')
+  )
+
+  const netlifyToml = fs.readFileSync(path.join(ROOT_DIR, 'netlify.toml'), 'utf8')
+  assert.match(netlifyToml, /from\s*=\s*"\/admin\/\*"/)
+  assert.match(netlifyToml, /from\s*=\s*"\/courses\/\*"/)
+  assert.match(netlifyToml, /from\s*=\s*"\/events\/\*"/)
+  assert.match(netlifyToml, /X-Robots-Tag\s*=\s*"noindex, nofollow"/)
+
+  const distRobotsPath = path.join(ROOT_DIR, 'dist/robots.txt')
+  const distSitemapPath = path.join(ROOT_DIR, 'dist/sitemap.xml')
+  if (fs.existsSync(distRobotsPath)) {
+    const distRobots = fs.readFileSync(distRobotsPath, 'utf8')
+    assert.match(distRobots, /Disallow: \/admin/)
+  }
+  if (fs.existsSync(distSitemapPath)) {
+    const distSitemap = fs.readFileSync(distSitemapPath, 'utf8')
+    assert.doesNotMatch(distSitemap, /\/admin/)
+  }
+})
+
+test('Third-party license notices match public/THIRD-PARTY-LICENSES.txt verbatim and avoid main nav or homepage links', () => {
+  const rawNoticePath = path.join(ROOT_DIR, 'public/THIRD-PARTY-LICENSES.txt')
+  const rawNoticeFile = fs.readFileSync(rawNoticePath, 'utf8').replace(/\r\n/g, '\n').trim()
+
+  assert.equal(RAW_THIRD_PARTY_LICENSES_TEXT.replace(/\r\n/g, '\n').trim(), rawNoticeFile)
+  assert.equal(THIRD_PARTY_LICENSES.packages.length, 15)
+  assert.ok(
+    THIRD_PARTY_LICENSES.packages.every(
+      (pkg) => pkg.name && pkg.version && pkg.license && pkg.copyrights.length > 0 && pkg.noticeText
+    )
+  )
+
+  const lucide = THIRD_PARTY_LICENSES.packages.find((pkg) => pkg.name === 'lucide-react')
+  assert.ok(lucide)
+  assert.match(lucide.noticeText, /Cole Bemis/)
+
+  const footerSource = fs.readFileSync(path.join(ROOT_DIR, 'src/components/layout/Footer.jsx'), 'utf8')
+  assert.doesNotMatch(footerSource, /THIRD-PARTY-LICENSES\.txt/)
+  assert.match(footerSource, /to="\/licenses"/)
+
+  const siteContentSource = fs.readFileSync(path.join(ROOT_DIR, 'src/data/siteContent.js'), 'utf8')
+  assert.doesNotMatch(siteContentSource, /THIRD-PARTY-LICENSES\.txt|\/licenses/)
+})

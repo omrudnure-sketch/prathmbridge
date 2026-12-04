@@ -21,9 +21,9 @@ function escapeHtmlText(str) {
     .replace(/>/g, '&gt;')
 }
 
-function readConfiguredSiteUrl() {
-  if (process.env.VITE_SITE_URL) {
-    return process.env.VITE_SITE_URL.trim().replace(/\/+$/, '')
+function readEnvValue(varName) {
+  if (process.env[varName]) {
+    return process.env[varName].trim()
   }
 
   const envFiles = ['.env.production.local', '.env.production', '.env.local', '.env']
@@ -31,15 +31,92 @@ function readConfiguredSiteUrl() {
     const fullPath = path.join(ROOT_DIR, filename)
     if (!fs.existsSync(fullPath)) continue
     const content = fs.readFileSync(fullPath, 'utf8')
-    const match = content.match(/^VITE_SITE_URL=(.*)$/m)
+    const match = content.match(new RegExp(`^${varName}=(.*)$`, 'm'))
     if (match && match[1]) {
-      const cleaned = match[1].trim().replace(/^["']|["']$/g, '').replace(/\/+$/, '')
-      if (cleaned && !cleaned.includes('yourdomain.com')) {
-        return cleaned
-      }
+      return match[1].trim().replace(/^["']|["']$/g, '')
     }
   }
   return ''
+}
+
+function readConfiguredSiteUrl() {
+  const cleaned = readEnvValue('VITE_SITE_URL').replace(/\/+$/, '')
+  if (cleaned && !cleaned.includes('yourdomain.com')) {
+    return cleaned
+  }
+  return ''
+}
+
+async function fetchPublishedCoursesForBuild() {
+  const supabaseUrl = readEnvValue('VITE_SUPABASE_URL').replace(/\/+$/, '')
+  const publishableKey = readEnvValue('VITE_SUPABASE_PUBLISHABLE_KEY')
+
+  if (!supabaseUrl || !publishableKey) {
+    return null
+  }
+
+  try {
+    const endpoint =
+      `${supabaseUrl}/rest/v1/courses` +
+      `?select=*,course_modules(*)` +
+      `&status=eq.published` +
+      `&order=display_order.asc,created_at.asc`
+
+    const res = await fetch(endpoint, {
+      headers: {
+        apikey: publishableKey,
+        Authorization: `Bearer ${publishableKey}`,
+        Accept: 'application/json',
+      },
+    })
+
+    if (!res.ok) {
+      console.warn(`[prerender] Supabase courses fetch skipped (HTTP ${res.status}).`)
+      return null
+    }
+
+    const rows = await res.json()
+    return Array.isArray(rows) ? rows : null
+  } catch (err) {
+    console.warn(`[prerender] Supabase courses fetch failed: ${err.message}`)
+    return null
+  }
+}
+
+async function fetchPublishedEventsForBuild() {
+  const supabaseUrl = readEnvValue('VITE_SUPABASE_URL').replace(/\/+$/, '')
+  const publishableKey = readEnvValue('VITE_SUPABASE_PUBLISHABLE_KEY')
+
+  if (!supabaseUrl || !publishableKey) {
+    return null
+  }
+
+  try {
+    const endpoint =
+      `${supabaseUrl}/rest/v1/events` +
+      `?select=*,event_gallery(*),event_results(*),event_outcomes(*)` +
+      `&status=neq.Draft` +
+      `&order=start_date.asc,created_at.desc`
+
+    const res = await fetch(endpoint, {
+      headers: {
+        apikey: publishableKey,
+        Authorization: `Bearer ${publishableKey}`,
+        Accept: 'application/json',
+      },
+    })
+
+    if (!res.ok) {
+      console.warn(`[prerender] Supabase events fetch skipped (HTTP ${res.status}).`)
+      return null
+    }
+
+    const rows = await res.json()
+    return Array.isArray(rows) ? rows : null
+  } catch (err) {
+    console.warn(`[prerender] Supabase events fetch failed: ${err.message}`)
+    return null
+  }
 }
 
 function replaceMetaByAttr(html, attrName, attrValue, content) {
@@ -54,7 +131,7 @@ function replaceMetaByAttr(html, attrName, attrValue, content) {
   return html.replace('</head>', `  ${tag}\n  </head>`)
 }
 
-function injectRouteMeta(templateHtml, seo) {
+function injectRouteMeta(templateHtml, seo, initialCourses = null) {
   let out = templateHtml
 
   if (seo.title) {
@@ -93,6 +170,12 @@ function injectRouteMeta(templateHtml, seo) {
       headExtras.push(`<script type="application/ld+json" data-pb-schema="true">${safeJson}</script>`)
     }
   }
+  if (Array.isArray(initialCourses)) {
+    const safePreload = JSON.stringify(initialCourses).replace(/</g, '\\u003c')
+    headExtras.push(
+      `<script id="__PB_PRELOADED_COURSES__" type="application/json">${safePreload}</script>`
+    )
+  }
 
   out = out.replace('<!--ssr-head-->', headExtras.join('\n    '))
   return out
@@ -127,16 +210,20 @@ function buildRobotsTxt(siteUrl) {
     '# Standard search crawlers allowed across all public HTML and media assets',
     'User-agent: Googlebot',
     'Allow: /',
+    'Disallow: /admin',
     '',
     'User-agent: Bingbot',
     'Allow: /',
+    'Disallow: /admin',
     '',
     '# AI Search & Citation Assistants (allowed so students find verified curriculum information)',
     'User-agent: OAI-SearchBot',
     'Allow: /',
+    'Disallow: /admin',
     '',
     'User-agent: PerplexityBot',
     'Allow: /',
+    'Disallow: /admin',
     '',
     '# Bulk AI Model-Training Scrapers (restricted to protect original course material)',
     'User-agent: GPTBot',
@@ -153,6 +240,7 @@ function buildRobotsTxt(siteUrl) {
     '',
     'User-agent: *',
     'Allow: /',
+    'Disallow: /admin',
     'Disallow: /assets/*.map',
     '',
   ]
@@ -175,18 +263,25 @@ async function main() {
 
   const templateHtml = fs.readFileSync(templatePath, 'utf8')
   const serverEntryUrl = pathToFileURL(path.join(SSR_DIR, 'entry-server.js')).href
-  const { renderRoute, getPrerenderRoutes, ALL_INDEXABLE_ROUTES } = await import(serverEntryUrl)
+  const { renderRoute, getPrerenderRoutes, getAllIndexableRoutes } = await import(serverEntryUrl)
 
-  const routesToRender = getPrerenderRoutes()
+  const initialCourses = await fetchPublishedCoursesForBuild()
+  const initialEvents = await fetchPublishedEventsForBuild()
+  const indexableRoutes = getAllIndexableRoutes(initialCourses || [], initialEvents || [])
+  const routesToRender = getPrerenderRoutes(initialCourses || [], initialEvents || [])
   let renderedCount = 0
 
   for (const routePath of routesToRender) {
-    const { html: appHtml, seo } = renderRoute(routePath, { siteUrl })
+    const { html: appHtml, seo } = renderRoute(routePath, {
+      siteUrl,
+      initialCourses,
+      initialEvents,
+    })
     if (!seo) {
       throw new Error(`Missing SEO metadata during SSR for route: ${routePath}`)
     }
 
-    let finalHtml = injectRouteMeta(templateHtml, seo)
+    let finalHtml = injectRouteMeta(templateHtml, seo, initialCourses)
     finalHtml = finalHtml.replace('<!--ssr-outlet-->', appHtml)
 
     let outFile
@@ -204,7 +299,7 @@ async function main() {
     renderedCount += 1
   }
 
-  fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), buildSitemapXml(ALL_INDEXABLE_ROUTES, siteUrl), 'utf8')
+  fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), buildSitemapXml(indexableRoutes, siteUrl), 'utf8')
   fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), buildRobotsTxt(siteUrl), 'utf8')
 
   if (fs.existsSync(SSR_DIR)) {
@@ -213,6 +308,7 @@ async function main() {
 
   console.log(
     `[prerender] Rendered ${renderedCount} static HTML routes into dist/` +
+      (initialCourses ? ` (with ${initialCourses.length} Supabase courses)` : ' (client-hydrated DB courses)') +
       (siteUrl ? ` (origin: ${siteUrl})` : ' (VITE_SITE_URL unset: canonical omitted, sitemap in pre-launch mode)')
   )
 }
@@ -221,4 +317,3 @@ main().catch((err) => {
   console.error('[prerender] Failed:', err)
   process.exit(1)
 })
-

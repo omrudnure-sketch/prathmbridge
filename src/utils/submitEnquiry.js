@@ -1,9 +1,60 @@
-const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit'
+import {
+  getSupabaseClient,
+  getSupabaseConfigErrorMessage,
+  isSupabaseConfigured,
+} from '../lib/supabaseClient.js'
+
 const REQUEST_TIMEOUT_MS = 12000
 
+async function invokeEdgeSubmit(supabaseUrl, publishableKey, payload) {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+
+  try {
+    const response = await fetch(`${supabaseUrl.replace(/\/+$/, '')}/functions/v1/submit-enquiry`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: publishableKey,
+        Authorization: `Bearer ${publishableKey}`,
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+
+    // Edge function not deployed yet -> allow caller to use validated PostgreSQL RPC
+    if (response.status === 404) {
+      return { notDeployed: true }
+    }
+
+    const data = await response.json().catch(() => null)
+    if (!data || typeof data.ok !== 'boolean') {
+      return {
+        ok: false,
+        code: 'SUBMIT_ERROR',
+        message: 'We could not record your enquiry right now. Please try again shortly.',
+      }
+    }
+
+    return data
+  } catch (error) {
+    if (error?.name === 'AbortError') {
+      return {
+        ok: false,
+        code: 'TIMEOUT_ERROR',
+        message: 'Request timed out while sending your enquiry. Please check your connection and try again.',
+      }
+    }
+    return { notDeployed: true, networkError: error }
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
+
 /**
- * Submits student enquiry form payloads to Web3Forms.
- * Requires VITE_WEB3FORMS_ACCESS_KEY to be defined in the build environment.
+ * Submits validated student enquiry payloads securely to Supabase
+ * (Edge Function `submit-enquiry` with validated PostgreSQL RPC fallback).
+ * Never reports success unless confirmed by the server.
  */
 export async function submitEnquiry(formValues) {
   if (formValues.botcheck) {
@@ -14,71 +65,83 @@ export async function submitEnquiry(formValues) {
     }
   }
 
-  const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim()
-
-  if (!accessKey) {
+  if (!isSupabaseConfigured) {
     return {
       ok: false,
       code: 'MISSING_CONFIG',
-      message:
-        'Enquiry delivery is not connected yet: set VITE_WEB3FORMS_ACCESS_KEY in your .env file to activate live Web3Forms email delivery.',
+      message: getSupabaseConfigErrorMessage(),
+    }
+  }
+
+  const supabase = getSupabaseClient()
+  if (!supabase) {
+    return {
+      ok: false,
+      code: 'MISSING_CONFIG',
+      message: getSupabaseConfigErrorMessage(),
     }
   }
 
   const payload = {
-    access_key: accessKey,
-    subject: `New Program Enquiry: ${formValues.course} — ${formValues.fullName}`,
-    from_name: 'PrathamBridge Website Enquiry',
-    name: formValues.fullName.trim(),
-    email: formValues.email.trim(),
-    phone: formValues.phone.trim(),
-    college: formValues.college.trim(),
-    course: formValues.course.trim(),
-    message: formValues.message.trim(),
-    botcheck: '',
+    fullName: String(formValues.fullName || '').trim(),
+    email: String(formValues.email || '').trim().toLowerCase(),
+    phone: String(formValues.phone || '').trim(),
+    college: String(formValues.college || '').trim(),
+    courseId: formValues.courseId || null,
+    course: String(formValues.course || '').trim(),
+    message: String(formValues.message || '').trim(),
+    consent: Boolean(formValues.consent),
+    botcheck: String(formValues.botcheck || ''),
+    sourcePage:
+      formValues.sourcePage ||
+      (typeof window !== 'undefined' ? window.location.pathname : '/'),
   }
 
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+  const supabaseUrl = import.meta.env?.VITE_SUPABASE_URL?.trim() || ''
+  const publishableKey = import.meta.env?.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || ''
 
-  try {
-    const response = await fetch(WEB3FORMS_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    })
+  const edgeResult = await invokeEdgeSubmit(supabaseUrl, publishableKey, payload)
+  if (!edgeResult?.notDeployed) {
+    return edgeResult
+  }
 
-    const data = await response.json().catch(() => ({}))
+  const { data, error } = await supabase.rpc('submit_enquiry', {
+    p_full_name: payload.fullName,
+    p_email: payload.email,
+    p_phone: payload.phone,
+    p_college: payload.college,
+    p_course_id: payload.courseId,
+    p_course_name: payload.course,
+    p_message: payload.message,
+    p_consent: payload.consent,
+    p_botcheck: payload.botcheck,
+    p_source_page: payload.sourcePage,
+  })
 
-    if (!response.ok || !data.success) {
-      return {
-        ok: false,
-        code: 'SUBMIT_ERROR',
-        message:
-          data.message ||
-          'We could not deliver your enquiry right now. Please try again or reach out via our contact page.',
-      }
-    }
-
+  if (error) {
     return {
-      ok: true,
+      ok: false,
+      code: 'SUBMIT_ERROR',
       message:
-        'Your enquiry has been received. An academic advisor will review your selected program and get back to you soon.',
+        'Unable to submit your enquiry right now. Please try again or reach out via our contact page.',
     }
-  } catch (error) {
-    if (error?.name === 'AbortError') {
-      return {
-        ok: false,
-        code: 'TIMEOUT_ERROR',
-        message: 'Request timed out while sending your enquiry. Please check your connection and try again.',
-      }
+  }
+
+  if (!data?.ok) {
+    return {
+      ok: false,
+      code: data?.code || 'SUBMIT_ERROR',
+      message:
+        data?.message ||
+        'We could not record your enquiry right now. Please check your details and try again.',
     }
-    throw error
-  } finally {
-    clearTimeout(timeoutId)
+  }
+
+  return {
+    ok: true,
+    enquiryId: data.enquiry_id,
+    message:
+      data.message ||
+      'Your enquiry has been received. An academic advisor will review your selected program and get back to you soon.',
   }
 }

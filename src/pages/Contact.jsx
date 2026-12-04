@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Clock, ExternalLink, Mail, MapPin, Phone } from 'lucide-react'
 import { SITE_CONTENT } from '../data/siteContent'
-import { COURSES } from '../data/courses'
+import { usePublishedCourses } from '../hooks/usePublishedCourses'
 import { buildBreadcrumbSchema } from '../data/seo'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import { useSeoCollector } from '../hooks/useSeoCollector'
@@ -27,26 +27,27 @@ export default function Contact() {
       {
         '@context': 'https://schema.org',
         '@type': 'ContactPage',
-        name: 'Contact PrathamBridge & Program Enquiry',
+        name: 'Contact PrathmBridge & Program Enquiry',
         description:
-          'Submit a program enquiry or track guidance request to PrathamBridge for batch availability and syllabus details.',
+          'Submit a program enquiry or track guidance request to PrathmBridge for batch availability and syllabus details.',
       },
     ],
     [siteUrl]
   )
 
   useDocumentMeta({
-    exactTitle: 'Admissions & Program Enquiry Desk | PrathamBridge',
+    exactTitle: 'Admissions & Program Enquiry Desk | PrathmBridge',
     description:
-      'Submit a program enquiry to PrathamBridge for batch schedules, prerequisites, and track guidance across our 22 engineering courses.',
+      'Submit a program enquiry to PrathmBridge for batch schedules, prerequisites, and track guidance across our technical engineering courses.',
     path: '/contact',
     schemas,
   })
 
   const [searchParams] = useSearchParams()
+  const { courses } = usePublishedCourses()
   const rawCourse = searchParams.get('course') || ''
 
-  const matchedCourse = COURSES.find(
+  const matchedCourse = courses.find(
     (c) =>
       c.title.toLowerCase() === rawCourse.trim().toLowerCase() ||
       c.slug.toLowerCase() === rawCourse.trim().toLowerCase()
@@ -97,7 +98,7 @@ export default function Contact() {
                           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card)] text-[var(--pb-brand-text)]">
                             <Mail className="h-4 w-4" aria-hidden="true" />
                           </span>
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <p className="font-medium text-[var(--pb-ink)]">Email Address</p>
                             <a
                               href={`mailto:${contact.email}`}
@@ -114,7 +115,7 @@ export default function Contact() {
                           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card)] text-[var(--pb-brand-text)]">
                             <Phone className="h-4 w-4" aria-hidden="true" />
                           </span>
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <p className="font-medium text-[var(--pb-ink)]">Phone Number</p>
                             <a
                               href={`tel:${contact.phone.replace(/\s+/g, '')}`}
@@ -131,7 +132,7 @@ export default function Contact() {
                           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card)] text-[var(--pb-brand-text)]">
                             <MapPin className="h-4 w-4" aria-hidden="true" />
                           </span>
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <p className="font-medium text-[var(--pb-ink)]">Office Address</p>
                             <p className="mt-0.5 text-[var(--pb-muted)]">{contact.address}</p>
                           </div>
@@ -143,7 +144,7 @@ export default function Contact() {
                           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card)] text-[var(--pb-brand-text)]">
                             <Clock className="h-4 w-4" aria-hidden="true" />
                           </span>
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <p className="font-medium text-[var(--pb-ink)]">Support Hours</p>
                             <p className="mt-0.5 text-[var(--pb-muted)]">{contact.officeHours}</p>
                           </div>
@@ -178,14 +179,14 @@ export default function Contact() {
 
               <div className="lg:col-span-7">
                 <Reveal delay={0.06}>
-                  <EnquiryForm key={preselectedCourse} preselectedCourse={preselectedCourse} />
+                  <EnquiryForm preselectedCourse={preselectedCourse} />
                 </Reveal>
               </div>
             </div>
           ) : (
             <div className="mx-auto max-w-3xl">
               <Reveal>
-                <EnquiryForm key={preselectedCourse} preselectedCourse={preselectedCourse} />
+                <EnquiryForm preselectedCourse={preselectedCourse} />
               </Reveal>
             </div>
           )}

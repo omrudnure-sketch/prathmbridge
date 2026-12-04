@@ -147,9 +147,9 @@ export function Footer() {
             <Link to="/privacy-policy" className="transition-colors hover:text-white">
               Privacy Policy
             </Link>
-            <a href="/THIRD-PARTY-LICENSES.txt" className="transition-colors hover:text-white">
+            <Link to="/licenses" className="transition-colors hover:text-white">
               Open-Source Notices
-            </a>
+            </Link>
             <Link to="/contact" className="transition-colors hover:text-white">
               Admissions &amp; Enquiries
             </Link>

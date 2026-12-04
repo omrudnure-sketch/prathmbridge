@@ -1,7 +1,9 @@
-import { useId, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { AlertCircle, CheckCircle2, Loader2, Send } from 'lucide-react'
-import { getCourseCategoriesSummary } from '../../data/courses'
+import { GENERAL_COUNSELLING_OPTION } from '../../constants/courses'
+import { buildCourseCategoryGroups } from '../../lib/courseMapper'
+import { usePublishedCourses } from '../../hooks/usePublishedCourses'
 import { validateEnquiryForm } from '../../utils/validation'
 import { submitEnquiry } from '../../utils/submitEnquiry'
 import { Button } from '../ui/Button'
@@ -20,14 +22,37 @@ const INITIAL_STATE = {
 
 export function EnquiryForm({ preselectedCourse = '' }) {
   const formId = useId()
-  const categoriesSummary = getCourseCategoriesSummary()
+  const location = useLocation()
+  const { courses, loading: coursesLoading } = usePublishedCourses()
+  const categoriesSummary = useMemo(() => buildCourseCategoryGroups(courses), [courses])
+
   const [values, setValues] = useState({
     ...INITIAL_STATE,
     course: preselectedCourse || '',
   })
+  const prevPreselectedRef = useRef(preselectedCourse || '')
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState({ type: 'idle', message: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    const nextPreselected = preselectedCourse || ''
+    const prevPreselected = prevPreselectedRef.current
+    if (nextPreselected !== prevPreselected) {
+      prevPreselectedRef.current = nextPreselected
+      setValues((prev) => {
+        if (!prev.course || prev.course === prevPreselected) {
+          return { ...prev, course: nextPreselected }
+        }
+        return prev
+      })
+    }
+  }, [preselectedCourse])
+
+  const preselectedListed = useMemo(() => {
+    if (!values.course || values.course === GENERAL_COUNSELLING_OPTION) return true
+    return courses.some((c) => c.title === values.course)
+  }, [values.course, courses])
 
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target
@@ -48,6 +73,7 @@ export function EnquiryForm({ preselectedCourse = '' }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (isSubmitting) return
 
     const validationErrors = validateEnquiryForm(values)
     if (Object.keys(validationErrors).length > 0) {
@@ -59,11 +85,22 @@ export function EnquiryForm({ preselectedCourse = '' }) {
       return
     }
 
+    const matchedCourse = courses.find(
+      (c) =>
+        c.title.toLowerCase() === values.course.trim().toLowerCase() ||
+        c.slug.toLowerCase() === values.course.trim().toLowerCase()
+    )
+
     setIsSubmitting(true)
     setStatus({ type: 'idle', message: '' })
 
     try {
-      const result = await submitEnquiry(values)
+      const result = await submitEnquiry({
+        ...values,
+        courseId: matchedCourse?.id || null,
+        course: matchedCourse?.title || values.course.trim(),
+        sourcePage: location.pathname || '/',
+      })
       if (result.ok) {
         setStatus({ type: 'success', message: result.message })
         setValues({ ...INITIAL_STATE, course: preselectedCourse || '' })
@@ -86,13 +123,13 @@ export function EnquiryForm({ preselectedCourse = '' }) {
     cn(
       'mt-1.5 w-full rounded-xl border bg-[var(--pb-card-subtle)] px-3.5 py-2.5 text-sm text-[var(--pb-ink)] placeholder:text-[var(--pb-muted-soft)] caret-[var(--pb-brand-text)] transition-colors focus:outline-none focus:ring-2',
       errors[fieldName]
-        ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20 dark:border-[#F87171]'
+        ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
         : 'border-[var(--pb-border-strong)] focus:border-[var(--pb-brand-text)] focus:ring-[var(--pb-brand-text)]/20'
     )
 
   const labelClass = 'block text-sm font-medium text-[var(--pb-ink)]'
-  const requiredClass = 'text-[#DC2626] dark:text-[#F87171]'
-  const errorClass = 'mt-1.5 text-xs text-[#DC2626] dark:text-[#F87171]'
+  const requiredClass = 'text-[#DC2626]'
+  const errorClass = 'mt-1.5 text-xs text-[#DC2626]'
 
   return (
     <form
@@ -129,9 +166,9 @@ export function EnquiryForm({ preselectedCourse = '' }) {
       {status.type === 'success' && (
         <div
           role="status"
-          className="mt-6 flex items-start gap-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-4 text-sm text-[#065F46] dark:border-emerald-500/35 dark:bg-emerald-950/45 dark:text-emerald-200"
+          className="mt-6 flex items-start gap-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-4 text-sm text-[#065F46]"
         >
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#059669] dark:text-emerald-400" aria-hidden="true" />
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#059669]" aria-hidden="true" />
           <div>
             <p className="font-semibold">Enquiry Submitted Successfully</p>
             <p className="mt-1 text-xs leading-relaxed sm:text-sm">{status.message}</p>
@@ -142,9 +179,9 @@ export function EnquiryForm({ preselectedCourse = '' }) {
       {status.type === 'error' && (
         <div
           role="alert"
-          className="mt-6 flex items-start gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm text-[#991B1B] dark:border-red-500/35 dark:bg-red-950/45 dark:text-red-200"
+          className="mt-6 flex items-start gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm text-[#991B1B]"
         >
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#DC2626] dark:text-red-400" aria-hidden="true" />
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#DC2626]" aria-hidden="true" />
           <div>
             <p className="font-semibold">Unable to Submit Enquiry</p>
             <p className="mt-1 text-xs leading-relaxed sm:text-sm">{status.message}</p>
@@ -272,14 +309,21 @@ export function EnquiryForm({ preselectedCourse = '' }) {
           )}
         >
           <option value="" className="bg-[var(--pb-card)] text-[var(--pb-muted-soft)]">
-            Select a course or counselling option...
+            {coursesLoading && courses.length === 0
+              ? 'Loading available programs...'
+              : 'Select a course or counselling option...'}
           </option>
           <option
-            value="General Counselling / Track Guidance"
+            value={GENERAL_COUNSELLING_OPTION}
             className="bg-[var(--pb-card)] text-[var(--pb-ink)]"
           >
             General Counselling / Help Me Choose a Track
           </option>
+          {!preselectedListed && values.course && (
+            <option value={values.course} className="bg-[var(--pb-card)] text-[var(--pb-ink)]">
+              {values.course}
+            </option>
+          )}
           {categoriesSummary.map((group) => (
             <optgroup
               key={group.name}
@@ -343,7 +387,7 @@ export function EnquiryForm({ preselectedCourse = '' }) {
             className="mt-1 h-4 w-4 rounded border-[var(--pb-border-strong)] bg-[var(--pb-card-subtle)] text-[var(--pb-brand-text)] focus:ring-[var(--pb-brand)]"
           />
           <span>
-            I agree to share my enquiry details so PrathamBridge can contact me regarding course
+            I agree to share my enquiry details so PrathmBridge can contact me regarding course
             information, in line with the{' '}
             <Link to="/privacy-policy" className="font-medium text-[var(--pb-brand-text)] underline">
               Privacy Policy

@@ -1,12 +1,15 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { SITE_CONTENT } from '../../data/siteContent'
 
 export function KineticMarquee() {
+  const sectionRef = useRef(null)
+  const isInView = useInView(sectionRef, { amount: 0.05 })
   const prefersReducedMotion = useReducedMotion()
   const items = SITE_CONTENT.kineticMarquee
 
   return (
-    <section aria-label="Core industry disciplines" className="px-4 py-4 sm:px-6 lg:px-8">
+    <section ref={sectionRef} aria-label="Core industry disciplines" className="px-4 py-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <div
           style={{ boxShadow: 'var(--pb-card-shadow)' }}
@@ -38,7 +41,7 @@ export function KineticMarquee() {
           ) : (
             <motion.div
               className="flex w-max items-center gap-10"
-              animate={{ x: ['0%', '-50%'] }}
+              animate={isInView ? { x: ['0%', '-50%'] } : undefined}
               transition={{ duration: 28, ease: 'linear', repeat: Infinity }}
             >
               {[...items, ...items].map((item, idx) => (

@@ -1,9 +1,7 @@
-import { useTheme } from '../../hooks/useTheme'
 import { cn } from '../../utils/cn'
 
-export function BrandLogo({ dark = false, className }) {
-  const { theme } = useTheme()
-  const isDarkSurface = dark || theme === 'dark'
+export function BrandLogo({ dark = false, forceLight = false, className }) {
+  const isDarkSurface = !forceLight && dark
 
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
@@ -45,7 +43,7 @@ export function BrandLogo({ dark = false, className }) {
             isDarkSurface ? 'text-white' : 'text-[#141A24]'
           )}
         >
-          Pratham<span className={isDarkSurface ? 'text-[#60A5FA]' : 'text-[#1A4B8C]'}>Bridge</span>
+          Prathm<span className={isDarkSurface ? 'text-[#60A5FA]' : 'text-[#1A4B8C]'}>Bridge</span>
         </span>
         <span
           className={cn(
