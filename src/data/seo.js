@@ -85,6 +85,9 @@ export function buildOrganizationSchema(siteUrl) {
   if (SITE_CONTENT.contact.phone) {
     schema.telephone = SITE_CONTENT.contact.phone
   }
+  if (Array.isArray(SITE_CONTENT.contact.socials) && SITE_CONTENT.contact.socials.length > 0) {
+    schema.sameAs = SITE_CONTENT.contact.socials.map((s) => s.href).filter(Boolean)
+  }
   return schema
 }
 
@@ -258,7 +261,10 @@ export function buildEventSchema(event, siteUrl) {
   }
 
   if (event.bannerUrl) {
-    schema.image = [event.bannerUrl]
+    const resolvedBanner = event.bannerUrl.startsWith('/')
+      ? buildAbsoluteUrl(siteUrl, event.bannerUrl) || event.bannerUrl
+      : event.bannerUrl
+    schema.image = [resolvedBanner]
   }
   if (eventUrl) {
     schema.url = eventUrl

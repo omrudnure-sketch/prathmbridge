@@ -13,6 +13,7 @@ export const routeLoaders = {
   adminLogin: () => import('../pages/admin/AdminLogin'),
   adminDashboard: () => import('../pages/admin/AdminDashboard'),
   adminEvents: () => import('../pages/admin/AdminEvents'),
+  adminPlacements: () => import('../pages/admin/AdminPlacements'),
 }
 
 export function normalizePathname(rawPathname) {
@@ -49,6 +50,8 @@ export async function preloadRouteForPath(rawPathname) {
     await routeLoaders.adminDashboard()
   } else if (pathname === '/admin/events') {
     await routeLoaders.adminEvents()
+  } else if (pathname === '/admin/placements') {
+    await routeLoaders.adminPlacements()
   } else if (!pathname.startsWith('/admin')) {
     await routeLoaders.notFound()
   }

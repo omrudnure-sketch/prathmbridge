@@ -1,8 +1,17 @@
 import { Navigate } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { useAdminAuth } from '../../hooks/useAdminAuth'
+import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 
 export function AdminEntryRedirect() {
+  useDocumentMeta({
+    exactTitle: 'Admin Portal Redirect | PrathmBridge',
+    description: 'PrathmBridge administrator workspace.',
+    path: '/admin',
+    noindex: true,
+    schemas: [],
+  })
+
   const { isAuthenticated, isLoading } = useAdminAuth()
 
   if (isLoading) {

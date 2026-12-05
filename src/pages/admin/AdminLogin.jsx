@@ -85,6 +85,8 @@ export default function AdminLogin() {
     try {
       const result = await signIn({ email: trimmedEmail, password })
       if (result.ok) {
+        clearAuthError()
+        setFeedback({ type: 'idle', message: '' })
         navigate(redirectTarget, { replace: true })
       } else {
         setFeedback({ type: 'error', message: result.message || 'Sign in failed.' })
@@ -156,7 +158,7 @@ export default function AdminLogin() {
         className="bg-dotted-canvas pointer-events-none fixed inset-0 z-0 opacity-75"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-md items-center justify-between gap-3">
+      <header className="relative z-10 mx-auto flex w-full max-w-md items-center justify-between gap-3">
         <Link
           to="/"
           className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--pb-brand-text)]"
@@ -166,13 +168,13 @@ export default function AdminLogin() {
         <div className="flex items-center gap-2">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--pb-border)] bg-[var(--pb-card)] px-3.5 py-1.5 text-xs font-medium text-[var(--pb-muted)] transition-colors hover:border-[var(--pb-brand-text)] hover:text-[var(--pb-ink)]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--pb-border)] bg-[var(--pb-card)] px-3.5 py-1.5 text-xs font-medium text-[var(--pb-muted)] transition-colors hover:border-[var(--pb-brand-text)] hover:text-[var(--pb-ink)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back</span>
           </Link>
         </div>
-      </div>
+      </header>
 
       <motion.main
         initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
@@ -310,13 +312,13 @@ export default function AdminLogin() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className={`${inputClass} pr-10`}
+                    className={`${inputClass} pr-11`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute top-1/2 right-3 mt-0.5 -translate-y-1/2 text-[var(--pb-muted-soft)] hover:text-[var(--pb-ink)] cursor-pointer"
+                    className="absolute top-1/2 right-1.5 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--pb-muted-soft)] hover:text-[var(--pb-ink)] cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>

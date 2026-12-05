@@ -511,4 +511,89 @@ test('Local SQLite Supabase server enforces RLS, Storage, Course CRUD, and Enqui
   assert.equal(allSummitRows.length, 1, 'Publishing draft must reuse existing ID without duplicates')
 
   await adminClient.from('events').delete().eq('id', savedPartialDraft.id)
+
+  // 18. Placements RLS, Empty Initial State, Storage Bucket, Draft Privacy, Publish/Unpublish, and Delete Cleanup
+  const { data: initialPubPlacements, error: initialPlaceErr } = await anonClient
+    .from('placements')
+    .select('*')
+  assert.equal(initialPlaceErr, null)
+  assert.equal(initialPubPlacements.length, 0, 'Placements database must start completely empty')
+
+  const { error: anonPlaceInsertErr } = await anonClient.from('placements').insert({
+    name: 'Unauthorized Student',
+    description: 'Should fail anon RLS check.',
+    status: 'published',
+  })
+  assert.ok(anonPlaceInsertErr, 'Anon must be blocked from creating placements')
+
+  const { error: nonAdminPlaceInsertErr } = await nonAdminClient.from('placements').insert({
+    name: 'Unauthorized Student',
+    description: 'Should fail non-admin RLS check.',
+    status: 'published',
+  })
+  assert.ok(nonAdminPlaceInsertErr, 'Non-admin authenticated user must be blocked from creating placements')
+
+  const { error: nonAdminPlaceUploadErr } = await nonAdminClient.storage
+    .from('placement-images')
+    .upload('students/unauthorized.png', pngBlob, { contentType: 'image/png' })
+  assert.ok(nonAdminPlaceUploadErr, 'Non-admin must be blocked from uploading to placement-images')
+
+  // Admin uploads photo and saves Draft placement
+  const { error: adminPlaceUploadErr } = await adminClient.storage
+    .from('placement-images')
+    .upload('students/test-placement.png', pngBlob, { contentType: 'image/png' })
+  assert.equal(adminPlaceUploadErr, null)
+
+  const { data: draftPlacement, error: createPlaceErr } = await adminClient
+    .from('placements')
+    .insert({
+      name: 'Test Placement Draft',
+      description: 'Completed systems engineering cohort and mock interviews.',
+      photo_url: 'students/test-placement.png',
+      status: 'draft',
+    })
+    .select('*')
+    .single()
+  assert.equal(createPlaceErr, null)
+  assert.equal(draftPlacement.status, 'draft')
+
+  // Draft placement remains invisible to anon and non-admin readers
+  const { data: anonPlaceDraftCheck } = await anonClient.from('placements').select('*')
+  assert.equal(anonPlaceDraftCheck.length, 0, 'Draft placements must never appear publicly')
+
+  const { data: nonAdminPlaceDraftCheck } = await nonAdminClient.from('placements').select('*')
+  assert.equal(nonAdminPlaceDraftCheck.length, 0, 'Non-admin must never see draft placements')
+
+  // Admin publishes placement -> public sees it
+  const { data: publishedPlacement, error: pubPlaceErr } = await adminClient
+    .from('placements')
+    .update({ status: 'published', name: 'Test Placement Published' })
+    .eq('id', draftPlacement.id)
+    .select('*')
+    .single()
+  assert.equal(pubPlaceErr, null)
+  assert.equal(publishedPlacement.status, 'published')
+
+  const { data: anonPlacePublishedCheck } = await anonClient.from('placements').select('*')
+  assert.equal(anonPlacePublishedCheck.length, 1)
+  assert.equal(anonPlacePublishedCheck[0].name, 'Test Placement Published')
+
+  // Admin unpublishes -> disappears from public view again
+  const { error: unpubPlaceErr } = await adminClient
+    .from('placements')
+    .update({ status: 'draft' })
+    .eq('id', draftPlacement.id)
+  assert.equal(unpubPlaceErr, null)
+
+  const { data: anonAfterUnpub } = await anonClient.from('placements').select('*')
+  assert.equal(anonAfterUnpub.length, 0)
+
+  // Admin deletes placement + removes storage object
+  const { error: delPlaceErr } = await adminClient
+    .from('placements')
+    .delete()
+    .eq('id', draftPlacement.id)
+  assert.equal(delPlaceErr, null)
+
+  await adminClient.storage.from('placement-images').remove(['students/test-placement.png'])
 })

@@ -179,7 +179,7 @@ export async function deleteAdminEnquiry(id) {
  */
 export function escapeCsvCell(value) {
   let str = String(value ?? '')
-  if (/^[=+\-@\t\r]/.test(str)) {
+  if (/^[=+\-@]/.test(str.trimStart()) || /^[\t\r\n]/.test(str)) {
     str = `'${str}`
   }
   const escaped = str.replace(/"/g, '""')

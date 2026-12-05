@@ -58,6 +58,9 @@ export default function CourseDetail() {
       : buildCourseSeoDescription(course),
     path: course ? `/courses/${course.slug}` : `/courses/${slug || 'not-found'}`,
     noindex: !loading && !course,
+    ogImage:
+      course?.banner && !course.banner.toLowerCase().endsWith('.svg') ? course.banner : undefined,
+    ogImageAlt: course?.title ? `${course.title} banner` : undefined,
     schemas,
   })
 

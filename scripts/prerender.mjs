@@ -47,6 +47,17 @@ function readConfiguredSiteUrl() {
   return ''
 }
 
+function buildSupabaseHeaders(publishableKey) {
+  const headers = {
+    apikey: publishableKey,
+    Accept: 'application/json',
+  }
+  if (typeof publishableKey === 'string' && publishableKey.split('.').length === 3) {
+    headers.Authorization = `Bearer ${publishableKey}`
+  }
+  return headers
+}
+
 async function fetchPublishedCoursesForBuild() {
   const supabaseUrl = readEnvValue('VITE_SUPABASE_URL').replace(/\/+$/, '')
   const publishableKey = readEnvValue('VITE_SUPABASE_PUBLISHABLE_KEY')
@@ -63,11 +74,7 @@ async function fetchPublishedCoursesForBuild() {
       `&order=display_order.asc,created_at.asc`
 
     const res = await fetch(endpoint, {
-      headers: {
-        apikey: publishableKey,
-        Authorization: `Bearer ${publishableKey}`,
-        Accept: 'application/json',
-      },
+      headers: buildSupabaseHeaders(publishableKey),
     })
 
     if (!res.ok) {
@@ -99,11 +106,7 @@ async function fetchPublishedEventsForBuild() {
       `&order=start_date.asc,created_at.desc`
 
     const res = await fetch(endpoint, {
-      headers: {
-        apikey: publishableKey,
-        Authorization: `Bearer ${publishableKey}`,
-        Accept: 'application/json',
-      },
+      headers: buildSupabaseHeaders(publishableKey),
     })
 
     if (!res.ok) {
@@ -160,7 +163,22 @@ function buildRouteScopedCoursesPayload(routePath, initialCourses) {
   })
 }
 
-function injectRouteMeta(templateHtml, seo, routePath, initialCourses = null) {
+function buildRouteScopedEventsPayload(routePath, initialEvents) {
+  if (!Array.isArray(initialEvents)) return null
+
+  const cleanRoute = routePath === '/' ? '/' : routePath.replace(/\/+$/, '')
+  if (cleanRoute === '/events') {
+    return initialEvents
+  }
+  if (cleanRoute.startsWith('/events/')) {
+    const activeSlug = cleanRoute.slice('/events/'.length).toLowerCase()
+    const match = initialEvents.find((ev) => ev?.slug?.toLowerCase() === activeSlug)
+    return match ? [match] : []
+  }
+  return null
+}
+
+function injectRouteMeta(templateHtml, seo, routePath, initialCourses = null, initialEvents = null) {
   let out = templateHtml
 
   if (seo.title) {
@@ -201,9 +219,11 @@ function injectRouteMeta(templateHtml, seo, routePath, initialCourses = null) {
   }
 
   const scopedCourses = buildRouteScopedCoursesPayload(routePath, initialCourses)
+  const scopedEvents = buildRouteScopedEventsPayload(routePath, initialEvents)
   const ssrStatePayload = JSON.stringify({
     ssrPath: routePath,
     courses: scopedCourses,
+    events: scopedEvents,
   }).replace(/</g, '\\u003c')
   headExtras.push(`<script id="__PB_SSR_STATE__" type="application/json">${ssrStatePayload}</script>`)
 
@@ -311,7 +331,7 @@ async function main() {
       throw new Error(`Missing SEO metadata during SSR for route: ${routePath}`)
     }
 
-    let finalHtml = injectRouteMeta(templateHtml, seo, routePath, initialCourses)
+    let finalHtml = injectRouteMeta(templateHtml, seo, routePath, initialCourses, initialEvents)
     finalHtml = finalHtml.replace('<!--ssr-outlet-->', appHtml)
 
     let outFile

@@ -80,6 +80,10 @@ export default function AdminEvents() {
         }
         return
       }
+      if (tabId === 'placements') {
+        navigate('/admin/placements')
+        return
+      }
       if (tabId === 'overview') {
         navigate('/admin/dashboard')
         return

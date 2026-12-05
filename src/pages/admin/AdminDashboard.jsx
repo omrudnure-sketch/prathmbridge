@@ -34,6 +34,10 @@ export default function AdminDashboard() {
         navigate('/admin/events')
         return
       }
+      if (tabId === 'placements') {
+        navigate('/admin/placements')
+        return
+      }
       if (tabId === 'overview') {
         setSearchParams({}, { replace: true })
       } else {

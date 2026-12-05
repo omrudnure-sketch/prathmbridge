@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
@@ -8,9 +8,10 @@ import { Button } from '../ui/Button'
 export function EventPreviewModal({ open, event, onClose }) {
   const prefersReducedMotion = useReducedMotion()
   const modalRef = useRef(null)
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false)
 
   useDialogA11y({
-    isOpen: open && Boolean(event),
+    isOpen: open && Boolean(event) && !isLightboxOpen,
     containerRef: modalRef,
     onClose,
   })
@@ -70,7 +71,11 @@ export function EventPreviewModal({ open, event, onClose }) {
             </div>
 
             <div className="overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
-              <EventDetailContent event={event} isAdminPreview={true} />
+              <EventDetailContent
+                event={event}
+                isAdminPreview={true}
+                onLightboxOpenChange={setIsLightboxOpen}
+              />
             </div>
           </motion.div>
         </div>

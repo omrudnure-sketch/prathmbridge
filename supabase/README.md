@@ -11,7 +11,7 @@ npm run db:local
 - When you are ready to connect your real hosted Supabase project, replace `.env.local` (or `.env`) with your hosted Supabase credentials and stop `db:local`.
 
 ## 1. Environment Configuration
-1. Copy `.env.example` to `.env` (never commit `.env` to Git):
+1. Fill in `.env` (already gitignored; Vite loads `.env.local` first if uncommented, so keep local `db:local` lines commented in `.env.local` when using hosted Supabase):
    ```env
    VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
    VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
@@ -22,12 +22,16 @@ npm run db:local
    - For local Supabase CLI (`supabase/config.toml`), `enable_signup = false` is already configured.
 
 ## 2. Database Migrations
-Run the SQL files in `supabase/migrations/` in chronological order via Supabase CLI (`supabase db push` / `supabase db reset`) or the Supabase Dashboard **SQL Editor**:
+Run all SQL files in `supabase/migrations/` in chronological order via Supabase CLI (`supabase link --project-ref YOUR_PROJECT_REF && supabase db push`) or the Supabase Dashboard **SQL Editor**:
 1. `202612020001_schemas_extensions_and_admins.sql` — `private` schema, `pgcrypto`, `admin_profiles`, `public.is_admin()`
 2. `202612020002_courses_and_modules.sql` — `courses`, `course_modules`, indexes, triggers, grants, RLS policies
 3. `202612020003_enquiries_and_submit_rpc.sql` — `enquiries`, `private.enquiry_rate_limits`, `public.submit_enquiry(...)` RPC, RLS policies
 4. `202612020004_storage_course_images.sql` — `course-images` Storage bucket + admin-only write policies
 5. `202612020005_seed_courses.sql` — Idempotent seed of the 22 initial published courses and modules
+6. `202612030006_events_gallery_results_storage.sql` — `events`, `event_gallery`, `event_results`, `event_outcomes`, and `event-images` Storage bucket
+7. `202612030007_event_draft_support.sql` — Event draft ownership tracking and draft-vs-published constraints
+8. `202612040008_add_aiml_course.sql` — Idempotent seed of the `AI & Machine Learning` course and 4 modules
+9. `202612050009_placements_and_storage.sql` — `placements` table, strict RLS policies, and `placement-images` Storage bucket (zero seed rows)
 
 ## 3. Provisioning an Authorised Administrator
 Admin accounts must never be registered from public pages and never rely on client-editable `user_metadata`.

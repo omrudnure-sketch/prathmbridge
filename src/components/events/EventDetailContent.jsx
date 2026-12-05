@@ -52,7 +52,7 @@ function TextParagraphs({ text, className }) {
   )
 }
 
-export function EventDetailContent({ event, isAdminPreview = false }) {
+export function EventDetailContent({ event, isAdminPreview = false, onLightboxOpenChange }) {
   const faqBaseId = useId()
   const lightboxRef = useRef(null)
   const [openFaqIndex, setOpenFaqIndex] = useState(0)
@@ -83,6 +83,11 @@ export function EventDetailContent({ event, isAdminPreview = false }) {
   const regState = getRegistrationAvailability(event)
 
   const isLightboxOpen = lightboxIndex !== null && Boolean(gallery[lightboxIndex])
+
+  useEffect(() => {
+    onLightboxOpenChange?.(isLightboxOpen)
+    return () => onLightboxOpenChange?.(false)
+  }, [isLightboxOpen, onLightboxOpenChange])
 
   useDialogA11y({
     isOpen: isLightboxOpen,
@@ -374,23 +379,23 @@ export function EventDetailContent({ event, isAdminPreview = false }) {
                     onClick={() => setLightboxIndex(idx)}
                     className="group relative overflow-hidden rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                   >
-                    <div className="aspect-[16/10] w-full overflow-hidden">
+                    <span className="block aspect-[16/10] w-full overflow-hidden">
                       <img
                         src={item.imageUrl}
                         alt={item.caption || `${event.title} photo ${idx + 1}`}
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
-                    </div>
+                    </span>
                     {isAdminPreview && !item.isPublished && (
                       <span className="absolute top-2.5 right-2.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 shadow">
                         Unpublished Photo
                       </span>
                     )}
                     {item.caption && (
-                      <p className="border-t border-[var(--pb-border)] px-3.5 py-2.5 text-xs text-[var(--pb-muted)]">
+                      <span className="block border-t border-[var(--pb-border)] px-3.5 py-2.5 text-xs text-[var(--pb-muted)]">
                         {item.caption}
-                      </p>
+                      </span>
                     )}
                   </button>
                 ))}

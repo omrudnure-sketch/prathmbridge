@@ -180,6 +180,20 @@ export function Navbar() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-[var(--pb-border)] bg-[var(--pb-canvas)] lg:hidden"
           >
+            <div className="flex items-center justify-between border-b border-[var(--pb-border)] px-4 py-2.5">
+              <span className="font-display text-xs font-semibold uppercase tracking-[0.12em] text-[var(--pb-muted)]">
+                Menu
+              </span>
+              <button
+                type="button"
+                onClick={closeMobileMenu}
+                aria-label="Close navigation menu"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--pb-border)] bg-[var(--pb-card)] px-3 text-xs font-medium text-[var(--pb-ink)] transition-colors hover:bg-[var(--pb-surface)] cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+                <span>Close</span>
+              </button>
+            </div>
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1 px-4 py-4">
               {SITE_CONTENT.navigation.map((item, idx) => {
                 const active = isRouteActive(item.path)

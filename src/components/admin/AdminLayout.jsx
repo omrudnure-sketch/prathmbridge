@@ -5,6 +5,7 @@ import {
   BookOpen,
   CalendarDays,
   ExternalLink,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -21,6 +22,7 @@ const ADMIN_NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'courses', label: 'Course Management', icon: BookOpen },
   { id: 'events', label: 'Manage Events', icon: CalendarDays },
+  { id: 'placements', label: 'Placement Management', icon: GraduationCap },
   { id: 'enquiries', label: 'Student Enquiries', icon: MessageSquare },
   { id: 'settings', label: 'Account Settings', icon: Settings },
 ]

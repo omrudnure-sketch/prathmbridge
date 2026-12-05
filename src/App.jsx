@@ -27,6 +27,7 @@ const LazyNotFound = lazy(routeLoaders.notFound)
 const AdminLogin = lazy(routeLoaders.adminLogin)
 const AdminDashboard = lazy(routeLoaders.adminDashboard)
 const AdminEvents = lazy(routeLoaders.adminEvents)
+const AdminPlacements = lazy(routeLoaders.adminPlacements)
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -123,6 +124,14 @@ function AppRoutesShell({ serverPages = null }) {
                 </AdminRouteGuard>
               }
             />
+            <Route
+              path="/admin/placements"
+              element={
+                <AdminRouteGuard>
+                  <AdminPlacements />
+                </AdminRouteGuard>
+              }
+            />
             <Route path="/admin/*" element={<AdminEntryRedirect />} />
           </Routes>
         </Suspense>
@@ -158,10 +167,10 @@ export function AppContent({
   )
 }
 
-export default function App({ initialCourses = null }) {
+export default function App({ initialCourses = null, initialEvents = null }) {
   return (
     <BrowserRouter>
-      <AppContent initialCourses={initialCourses} />
+      <AppContent initialCourses={initialCourses} initialEvents={initialEvents} />
     </BrowserRouter>
   )
 }

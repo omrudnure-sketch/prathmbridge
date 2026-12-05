@@ -36,7 +36,7 @@ export function ImpactBento() {
         <div
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
-          className="relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[30px] bg-gradient-to-br from-[#070B19] via-[#0F2A6B] to-[#38BDF8] p-7 text-white shadow-[0_24px_60px_-24px_rgba(15,42,107,0.5)] sm:min-h-[390px] sm:p-10 lg:col-span-7"
+          className="relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[30px] bg-gradient-to-br from-[#070B19] via-[#0F2A6B] to-[#0369A1] p-7 text-white shadow-[0_24px_60px_-24px_rgba(15,42,107,0.5)] sm:min-h-[390px] sm:p-10 lg:col-span-7"
         >
           <div className="flex items-start justify-between gap-4">
             <p className="max-w-xs text-sm font-medium text-slate-200 sm:text-base">
@@ -56,13 +56,13 @@ export function ImpactBento() {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               >
-                <p className="text-sm font-semibold text-cyan-200 sm:text-base">
+                <p className="text-sm font-semibold text-cyan-100 sm:text-base">
                   {current.label}
                 </p>
-                <div className="mt-1 bg-gradient-to-b from-white via-white/90 to-white/20 bg-clip-text font-display text-7xl font-bold tracking-tighter text-transparent sm:text-8xl">
+                <div className="mt-1 bg-gradient-to-b from-white via-white/95 to-white/45 bg-clip-text font-display text-7xl font-bold tracking-tighter text-transparent sm:text-8xl">
                   <AnimatedCounter value={current.value} suffix={current.suffix} />
                 </div>
-                <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-200/90 sm:text-sm">
+                <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-100 sm:text-sm">
                   {current.caption}
                 </p>
               </motion.div>

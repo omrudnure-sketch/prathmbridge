@@ -13,17 +13,17 @@ export function BrandLogo({ dark = false, forceLight = false, className, imgClas
   const imgElement = (
     <img
       src={logoSm}
-      srcSet={`${logoSm} 320w, ${logoMd} 640w, ${logoFull} 951w`}
-      sizes="(max-width: 640px) 96px, 120px"
+      srcSet={`${logoSm} 320w, ${logoMd} 640w, ${logoFull} 960w`}
+      sizes="(max-width: 640px) 78px, 96px"
       alt="PrathmBridge — World Without Limits"
       width={320}
-      height={170}
+      height={223}
       loading="eager"
       fetchPriority="high"
       decoding="async"
       className={cn(
         'block w-auto max-w-full object-contain select-none',
-        isDarkSurface ? 'h-12 sm:h-14' : 'h-11 sm:h-12 lg:h-14',
+        isDarkSurface ? 'h-14 sm:h-16' : 'h-12 sm:h-14 lg:h-15',
         imgClassName
       )}
     />

@@ -123,7 +123,7 @@ test('Third-party license notices match public/THIRD-PARTY-LICENSES.txt verbatim
   const rawNoticeFile = fs.readFileSync(rawNoticePath, 'utf8').replace(/\r\n/g, '\n').trim()
 
   assert.equal(RAW_THIRD_PARTY_LICENSES_TEXT.replace(/\r\n/g, '\n').trim(), rawNoticeFile)
-  assert.equal(THIRD_PARTY_LICENSES.packages.length, 15)
+  assert.equal(THIRD_PARTY_LICENSES.packages.length, 22)
   assert.ok(
     THIRD_PARTY_LICENSES.packages.every(
       (pkg) => pkg.name && pkg.version && pkg.license && pkg.copyrights.length > 0 && pkg.noticeText

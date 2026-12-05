@@ -17,6 +17,12 @@ ALTER TABLE public.events DROP CONSTRAINT IF EXISTS events_category_check;
 ALTER TABLE public.events DROP CONSTRAINT IF EXISTS events_end_date_check;
 ALTER TABLE public.events DROP CONSTRAINT IF EXISTS events_start_date_check;
 
+ALTER TABLE public.events DROP CONSTRAINT IF EXISTS events_title_draft_or_pub_check;
+ALTER TABLE public.events DROP CONSTRAINT IF EXISTS events_short_description_draft_or_pub_check;
+ALTER TABLE public.events DROP CONSTRAINT IF EXISTS events_description_draft_or_pub_check;
+ALTER TABLE public.events DROP CONSTRAINT IF EXISTS events_category_draft_or_pub_check;
+ALTER TABLE public.events DROP CONSTRAINT IF EXISTS events_publish_dates_check;
+
 ALTER TABLE public.events
   ADD CONSTRAINT events_title_draft_or_pub_check CHECK (
     (status = 'Draft' AND char_length(btrim(title)) BETWEEN 1 AND 180)
@@ -49,6 +55,7 @@ ALTER TABLE public.events
 CREATE OR REPLACE FUNCTION public.set_event_admin_actor()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = public, pg_temp
 AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN

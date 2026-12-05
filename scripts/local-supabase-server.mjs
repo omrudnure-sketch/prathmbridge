@@ -11,9 +11,11 @@ const DB_PATH = process.env.LOCAL_DB_PATH || path.join(SUPABASE_DIR, '.local.sql
 const STORAGE_ROOT = process.env.LOCAL_STORAGE_DIR || path.join(SUPABASE_DIR, '.local-storage')
 const COURSE_IMAGES_DIR = path.join(STORAGE_ROOT, 'course-images')
 const EVENT_IMAGES_DIR = path.join(STORAGE_ROOT, 'event-images')
+const PLACEMENT_IMAGES_DIR = path.join(STORAGE_ROOT, 'placement-images')
 const BUCKET_DIRS = {
   'course-images': COURSE_IMAGES_DIR,
   'event-images': EVENT_IMAGES_DIR,
+  'placement-images': PLACEMENT_IMAGES_DIR,
 }
 const COURSE_SEED_PATHS = [
   path.join(SUPABASE_DIR, 'migrations', '202612020005_seed_courses.sql'),
@@ -34,6 +36,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 fs.mkdirSync(SUPABASE_DIR, { recursive: true })
 fs.mkdirSync(COURSE_IMAGES_DIR, { recursive: true })
 fs.mkdirSync(EVENT_IMAGES_DIR, { recursive: true })
+fs.mkdirSync(PLACEMENT_IMAGES_DIR, { recursive: true })
 
 const db = new DatabaseSync(DB_PATH)
 db.exec('PRAGMA foreign_keys = ON;')
@@ -169,6 +172,16 @@ db.exec(`
     results_summary TEXT NOT NULL DEFAULT '',
     resource_links TEXT NOT NULL DEFAULT '[]',
     is_published INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS placements (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    photo_url TEXT NULL,
+    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+    created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
 `)
@@ -736,6 +749,8 @@ function buildSqlFilterClause(table, url, authCtx) {
       whereParts.push('id = ? AND is_active = 1')
       params.push(authCtx.user.id)
     }
+  } else if (table === 'placements' && !authCtx.isAdmin) {
+    whereParts.push("status = 'published'")
   } else if (table === 'enquiries' && !authCtx.isAdmin) {
     return { forbidden: true }
   }
@@ -1125,7 +1140,7 @@ export function createLocalSupabaseServer() {
       }
 
       // ---------------- STORAGE ENDPOINTS ----------------
-      const publicStorageMatch = pathname.match(/^\/storage\/v1\/object\/public\/(course-images|event-images)\/(.+)$/)
+      const publicStorageMatch = pathname.match(/^\/storage\/v1\/object\/public\/(course-images|event-images|placement-images)\/(.+)$/)
       if (publicStorageMatch && req.method === 'GET') {
         const bucket = publicStorageMatch[1]
         const bucketDir = BUCKET_DIRS[bucket]
@@ -1144,7 +1159,7 @@ export function createLocalSupabaseServer() {
         return fs.createReadStream(absPath).pipe(res)
       }
 
-      const uploadStorageMatch = pathname.match(/^\/storage\/v1\/object\/(course-images|event-images)\/(.+)$/)
+      const uploadStorageMatch = pathname.match(/^\/storage\/v1\/object\/(course-images|event-images|placement-images)\/(.+)$/)
       if (uploadStorageMatch && (req.method === 'POST' || req.method === 'PUT')) {
         const authCtx = getAuthContext(req)
         if (!authCtx.isAdmin) {
@@ -1190,7 +1205,7 @@ export function createLocalSupabaseServer() {
         return respond(200, { Key: `${bucket}/${relPath}`, Id: crypto.randomUUID() })
       }
 
-      const deleteStorageMatch = pathname.match(/^\/storage\/v1\/object\/(course-images|event-images)$/)
+      const deleteStorageMatch = pathname.match(/^\/storage\/v1\/object\/(course-images|event-images|placement-images)$/)
       if (deleteStorageMatch && req.method === 'DELETE') {
         const authCtx = getAuthContext(req)
         if (!authCtx.isAdmin) {
@@ -1223,6 +1238,7 @@ export function createLocalSupabaseServer() {
           'event_gallery',
           'event_results',
           'event_outcomes',
+          'placements',
         ])
         if (!allowedTables.has(table)) {
           return respond(404, { message: `Table ${table} not found.` })
@@ -1313,6 +1329,7 @@ export function createLocalSupabaseServer() {
             'event_gallery',
             'event_results',
             'event_outcomes',
+            'placements',
           ])
           if (!authCtx.isAdmin || !writableTables.has(table)) {
             return respond(403, { code: '42501', message: 'Administrator privileges required.' })
@@ -1516,6 +1533,25 @@ export function createLocalSupabaseServer() {
             )
             return respond(201, wantsSingleObject ? saved : [saved])
           }
+
+          if (table === 'placements') {
+            const name = String(body.name || '').trim()
+            const description = String(body.description || '').trim()
+            const status = body.status === 'published' ? 'published' : 'draft'
+            if (name.length < 2 || name.length > 140) {
+              return respond(400, { message: 'Student name must be between 2 and 140 characters.' })
+            }
+            if (description.length < 5 || description.length > 1500) {
+              return respond(400, { message: 'Description must be between 5 and 1500 characters.' })
+            }
+            const id = crypto.randomUUID()
+            db.prepare(`
+              INSERT INTO placements (id, name, description, photo_url, status, created_at, updated_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?)
+            `).run(id, name, description, body.photo_url ?? null, status, nowIso, nowIso)
+            const created = db.prepare('SELECT * FROM placements WHERE id = ?').get(id)
+            return respond(201, wantsSingleObject ? created : [created])
+          }
         }
 
         if (req.method === 'PATCH') {
@@ -1527,6 +1563,7 @@ export function createLocalSupabaseServer() {
             'event_gallery',
             'event_results',
             'event_outcomes',
+            'placements',
           ])
           if (!authCtx.isAdmin || !updatableTables.has(table)) {
             return respond(403, { code: '42501', message: 'Administrator privileges required.' })
@@ -1804,6 +1841,32 @@ export function createLocalSupabaseServer() {
                   db.prepare('SELECT * FROM event_outcomes WHERE event_id = ?').get(row.event_id)
                 )
               )
+            } else if (table === 'placements') {
+              const nextName = body.name !== undefined ? String(body.name).trim() : row.name
+              const nextDesc = body.description !== undefined ? String(body.description).trim() : row.description
+              if (nextName.length < 2 || nextName.length > 140) {
+                return respond(400, { message: 'Student name must be between 2 and 140 characters.' })
+              }
+              if (nextDesc.length < 5 || nextDesc.length > 1500) {
+                return respond(400, { message: 'Description must be between 5 and 1500 characters.' })
+              }
+              db.prepare(`
+                UPDATE placements SET
+                  name = ?,
+                  description = ?,
+                  photo_url = ?,
+                  status = COALESCE(?, status),
+                  updated_at = ?
+                WHERE id = ?
+              `).run(
+                nextName,
+                nextDesc,
+                body.photo_url !== undefined ? body.photo_url : row.photo_url,
+                body.status !== undefined ? (body.status === 'published' ? 'published' : 'draft') : null,
+                nowIso,
+                row.id
+              )
+              updatedRows.push(db.prepare('SELECT * FROM placements WHERE id = ?').get(row.id))
             }
           }
 
@@ -1819,6 +1882,7 @@ export function createLocalSupabaseServer() {
             'event_gallery',
             'event_results',
             'event_outcomes',
+            'placements',
           ])
           if (!authCtx.isAdmin || !deletableTables.has(table)) {
             return respond(403, { code: '42501', message: 'Administrator privileges required.' })

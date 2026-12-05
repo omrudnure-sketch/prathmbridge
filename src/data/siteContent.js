@@ -6,13 +6,24 @@ export const SITE_CONTENT = {
     copyrightYear: new Date().getFullYear(),
   },
 
-  // Populate official contact details here when finalized.
+  // Official contact channels & verified social links
   contact: {
-    email: '',
-    phone: '',
+    email: 'pb@support.prathmbridge.in',
+    phone: '+91 9175168535',
     address: '',
     officeHours: '',
-    socials: [],
+    socials: [
+      {
+        id: 'instagram',
+        label: 'Instagram',
+        href: 'https://www.instagram.com/prathmbridge?knvt=MTZ0Z2ljNnZhMzFzcQ==',
+      },
+      {
+        id: 'youtube',
+        label: 'YouTube',
+        href: 'https://youtube.com/@prathmbridge?si=kmWbKbD9jr5GKPhq',
+      },
+    ],
   },
 
   navigation: [

@@ -34,6 +34,11 @@ import {
   writeActiveEventWorkspace,
   writeEventDraft,
 } from '../src/lib/eventDraftStorage.js'
+import {
+  mapDbPlacementToUi,
+  validatePlacementForm,
+  validatePlacementImageFile,
+} from '../src/lib/placementMapper.js'
 
 test('slugifyCourseTitle produces clean URL-safe slugs', () => {
   assert.equal(slugifyCourseTitle('  Data Science & AI! '), 'data-science-ai')
@@ -472,4 +477,61 @@ test('resolveStorageImageUrl rejects protocol-relative paths and applyEnquiryFil
     ['gte', 'created_at', '2026-12-01T00:00:00.000Z'],
     ['lte', 'created_at', '2026-12-04T23:59:59.999Z'],
   ])
+})
+
+test('Placement mapper and validators enforce field bounds, image constraints, and publish requirements', () => {
+  const draftErrs = validatePlacementForm(
+    { name: 'A', description: 'Hi', hasPhoto: false },
+    { targetStatus: 'draft' }
+  )
+  assert.ok(draftErrs.name)
+  assert.ok(draftErrs.description)
+  assert.equal(draftErrs.photo, undefined, 'Drafts may be saved without an image initially')
+
+  const pubErrs = validatePlacementForm(
+    { name: 'Test Student', description: 'Placed after completing backend coursework.', hasPhoto: false },
+    { targetStatus: 'published' }
+  )
+  assert.ok(pubErrs.photo, 'Publishing requires a student photo')
+
+  const validPubErrs = validatePlacementForm(
+    { name: 'Test Student', description: 'Placed after completing backend coursework.', hasPhoto: true },
+    { targetStatus: 'published' }
+  )
+  assert.deepEqual(validPubErrs, {})
+
+  assert.equal(validatePlacementImageFile({ type: 'image/gif', size: 100 }).valid, false)
+  assert.equal(validatePlacementImageFile({ type: 'image/webp', size: 6 * 1024 * 1024 }).valid, false)
+  assert.equal(validatePlacementImageFile({ type: 'image/webp', size: 120_000 }).valid, true)
+
+  const mapped = mapDbPlacementToUi({
+    id: 'place-1',
+    name: '  Student One  ',
+    description: '  Completed full-stack project track.  ',
+    photo_url: 'https://example.supabase.co/storage/v1/object/public/placement-images/students/photo.webp',
+    status: 'published',
+    created_at: '2026-12-05T00:00:00Z',
+    updated_at: '2026-12-05T00:00:00Z',
+  })
+  assert.equal(mapped.name, 'Student One')
+  assert.equal(mapped.description, 'Completed full-stack project track.')
+  assert.equal(
+    mapped.photoPath,
+    'https://example.supabase.co/storage/v1/object/public/placement-images/students/photo.webp'
+  )
+  assert.equal(mapped.status, 'published')
+  assert.equal(
+    mapped.photoUrl,
+    'https://example.supabase.co/storage/v1/object/public/placement-images/students/photo.webp'
+  )
+
+  const mappedStoragePath = mapDbPlacementToUi({
+    id: 'place-2',
+    name: 'Student Two',
+    description: 'Built backend API project.',
+    photo_url: 'students/photo.webp',
+    status: 'draft',
+  })
+  assert.equal(mappedStoragePath.photoPath, 'students/photo.webp')
+  assert.equal(mappedStoragePath.status, 'draft')
 })

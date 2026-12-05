@@ -6,7 +6,7 @@ import { normalizePathname, preloadRouteForPath } from './routes/routeLoaders'
 
 function readSsrState() {
   if (typeof document === 'undefined') {
-    return { ssrPath: null, initialCourses: null }
+    return { ssrPath: null, initialCourses: null, initialEvents: null }
   }
 
   const stateEl = document.getElementById('__PB_SSR_STATE__')
@@ -16,9 +16,10 @@ function readSsrState() {
       return {
         ssrPath: typeof parsed?.ssrPath === 'string' ? parsed.ssrPath : null,
         initialCourses: Array.isArray(parsed?.courses) ? parsed.courses : null,
+        initialEvents: Array.isArray(parsed?.events) ? parsed.events : null,
       }
     } catch {
-      return { ssrPath: null, initialCourses: null }
+      return { ssrPath: null, initialCourses: null, initialEvents: null }
     }
   }
 
@@ -26,25 +27,29 @@ function readSsrState() {
   if (legacyEl?.textContent) {
     try {
       const parsed = JSON.parse(legacyEl.textContent)
-      return { ssrPath: null, initialCourses: Array.isArray(parsed) ? parsed : null }
+      return {
+        ssrPath: null,
+        initialCourses: Array.isArray(parsed) ? parsed : null,
+        initialEvents: null,
+      }
     } catch {
-      return { ssrPath: null, initialCourses: null }
+      return { ssrPath: null, initialCourses: null, initialEvents: null }
     }
   }
 
-  return { ssrPath: null, initialCourses: null }
+  return { ssrPath: null, initialCourses: null, initialEvents: null }
 }
 
 async function mountApp() {
   const rootElement = document.getElementById('root')
-  const { ssrPath, initialCourses } = readSsrState()
+  const { ssrPath, initialCourses, initialEvents } = readSsrState()
   const currentPath = normalizePathname(window.location.pathname)
 
   await preloadRouteForPath(currentPath)
 
   const appTree = (
     <StrictMode>
-      <App initialCourses={initialCourses} />
+      <App initialCourses={initialCourses} initialEvents={initialEvents} />
     </StrictMode>
   )
 

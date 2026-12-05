@@ -9,6 +9,7 @@ import { useSeoCollector } from '../hooks/useSeoCollector'
 import { PageTransition } from '../components/ui/PageTransition'
 import { Badge } from '../components/ui/Badge'
 import { Reveal } from '../components/ui/Reveal'
+import { SocialIcon } from '../components/ui/SocialIcon'
 import { EnquiryForm } from '../components/forms/EnquiryForm'
 
 export default function Contact() {
@@ -157,17 +158,19 @@ export default function Contact() {
                         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--pb-muted)]">
                           Social Profiles
                         </p>
-                        <div className="mt-3 flex flex-wrap gap-2">
+                        <div className="mt-3 flex flex-wrap gap-2.5">
                           {contact.socials.map((social) => (
                             <a
                               key={social.label}
                               href={social.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card)] px-3 py-1.5 text-xs font-medium text-[var(--pb-muted)] transition-colors hover:border-[var(--pb-brand)] hover:text-[var(--pb-brand-text)]"
+                              aria-label={`Visit PrathmBridge on ${social.label}`}
+                              className="inline-flex items-center gap-2 rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card)] px-3.5 py-2 text-xs font-medium text-[var(--pb-ink)] transition-colors hover:border-[var(--pb-brand)] hover:text-[var(--pb-brand-text)]"
                             >
-                              {social.label}
-                              <ExternalLink className="h-3 w-3 opacity-70" aria-hidden="true" />
+                              <SocialIcon id={social.id} className="h-4 w-4 shrink-0" />
+                              <span>{social.label}</span>
+                              <ExternalLink className="h-3 w-3 opacity-65" aria-hidden="true" />
                             </a>
                           ))}
                         </div>

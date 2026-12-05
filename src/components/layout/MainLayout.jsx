@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
 import { Navbar } from './Navbar'
 import { Footer } from './Footer'
-import { ScrollProgressBar } from '../ui/PageTransition'
 
 export function MainLayout({ children }) {
   const prefersReducedMotion = useReducedMotion()
@@ -85,7 +84,6 @@ export function MainLayout({ children }) {
       >
         Skip to main content
       </a>
-      <ScrollProgressBar />
       <Navbar />
       <main id="main-content" className="relative z-10 flex-1">
         {children}

@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 
 export const COURSE_IMAGES_BUCKET = 'course-images'
 export const EVENT_IMAGES_BUCKET = 'event-images'
+export const PLACEMENT_IMAGES_BUCKET = 'placement-images'
 
 const rawUrl = import.meta.env?.VITE_SUPABASE_URL?.trim() || ''
 const rawPublishableKey = import.meta.env?.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || ''
@@ -41,6 +42,7 @@ export function createEphemeralSupabaseClient() {
     return null
   }
 
+  const memoryStore = new Map()
   return createClient(rawUrl, rawPublishableKey, {
     auth: {
       persistSession: false,
@@ -48,9 +50,9 @@ export function createEphemeralSupabaseClient() {
       detectSessionInUrl: false,
       storageKey: 'pb-reauth-ephemeral',
       storage: {
-        getItem: () => null,
-        setItem: () => {},
-        removeItem: () => {},
+        getItem: (key) => memoryStore.get(key) ?? null,
+        setItem: (key, value) => memoryStore.set(key, value),
+        removeItem: (key) => memoryStore.delete(key),
       },
     },
   })
@@ -99,6 +101,10 @@ export function resolveCourseImageUrl(courseImage) {
 
 export function resolveEventImageUrl(eventImage) {
   return resolveStorageImageUrl(EVENT_IMAGES_BUCKET, eventImage)
+}
+
+export function resolvePlacementImageUrl(placementImage) {
+  return resolveStorageImageUrl(PLACEMENT_IMAGES_BUCKET, placementImage)
 }
 
 export function getSupabaseConfigErrorMessage() {

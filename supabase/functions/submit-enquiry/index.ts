@@ -43,17 +43,24 @@ async function sendOptionalEmailAlert(payload, courseName, enquiryId) {
     return
   }
 
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 6000)
+
   try {
+    const safeCourse = String(courseName || '').replace(/[\r\n]+/g, ' ').trim()
+    const safeName = String(payload.fullName || '').replace(/[\r\n]+/g, ' ').trim()
+
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${resendApiKey}`,
         'Content-Type': 'application/json',
       },
+      signal: controller.signal,
       body: JSON.stringify({
         from: alertFrom,
         to: [alertTo],
-        subject: `New Student Enquiry: ${courseName} — ${payload.fullName}`,
+        subject: `New Student Enquiry: ${safeCourse} — ${safeName}`,
         html: `
           <h2>New PrathmBridge Student Enquiry</h2>
           <p><strong>Enquiry ID:</strong> ${escapeHtml(enquiryId)}</p>
@@ -69,6 +76,8 @@ async function sendOptionalEmailAlert(payload, courseName, enquiryId) {
     })
   } catch (err) {
     console.error('[submit-enquiry] Non-fatal email alert failure:', err)
+  } finally {
+    clearTimeout(timeoutId)
   }
 }
 

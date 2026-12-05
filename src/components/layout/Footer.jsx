@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, ExternalLink, Mail, MapPin, Phone } from 'lucide-react'
 import { SITE_CONTENT } from '../../data/siteContent'
+import { SocialIcon } from '../ui/SocialIcon'
 import { BrandLogo } from './BrandLogo'
 
 export function Footer() {
@@ -106,17 +107,19 @@ export function Footer() {
                 </ul>
 
                 {contact.socials && contact.socials.length > 0 && (
-                  <div className="mt-5 flex flex-wrap gap-2">
+                  <div className="mt-5 flex flex-wrap gap-2.5">
                     {contact.socials.map((social) => (
                       <a
                         key={social.label}
                         href={social.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/60 px-2.5 py-1 text-xs font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-white"
+                        aria-label={`Follow PrathmBridge on ${social.label}`}
+                        className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-500 hover:bg-slate-800 hover:text-white"
                       >
-                        {social.label}
-                        <ExternalLink className="h-3 w-3 opacity-70" aria-hidden="true" />
+                        <SocialIcon id={social.id} className="h-4 w-4 shrink-0" />
+                        <span>{social.label}</span>
+                        <ExternalLink className="h-3 w-3 opacity-65" aria-hidden="true" />
                       </a>
                     ))}
                   </div>

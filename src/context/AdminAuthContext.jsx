@@ -27,6 +27,7 @@ export function AdminAuthProvider({ children }) {
   const verificationIdRef = useRef(0)
   const authenticatedUserIdRef = useRef(null)
   const isAuthenticatedRef = useRef(false)
+  const isSigningInRef = useRef(false)
   const isRecoveryModeRef = useRef(isRecoveryMode)
 
   const updateRecoveryMode = useCallback((nextValue) => {
@@ -80,7 +81,7 @@ export function AdminAuthProvider({ children }) {
 
       const verifiedUser = authData?.user || null
       if (getUserError || !verifiedUser) {
-        await supabase.auth.signOut().catch(() => {})
+        await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
         authenticatedUserIdRef.current = null
         isAuthenticatedRef.current = false
         setUser(null)
@@ -99,7 +100,7 @@ export function AdminAuthProvider({ children }) {
       if (verificationId !== verificationIdRef.current) return { ok: false, reason: 'stale' }
 
       if (profileError) {
-        await supabase.auth.signOut().catch(() => {})
+        await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
         authenticatedUserIdRef.current = null
         isAuthenticatedRef.current = false
         setUser(null)
@@ -116,7 +117,7 @@ export function AdminAuthProvider({ children }) {
         profile.is_active !== true ||
         !['admin', 'super_admin'].includes(profile.role)
       ) {
-        await supabase.auth.signOut().catch(() => {})
+        await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
         authenticatedUserIdRef.current = null
         isAuthenticatedRef.current = false
         setUser(null)
@@ -185,6 +186,9 @@ export function AdminAuthProvider({ children }) {
       }
 
       if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+        if (event === 'SIGNED_IN' && isSigningInRef.current) {
+          return
+        }
         const nextUser = session?.user || null
         const sameAdminAlreadySignedIn =
           isAuthenticatedRef.current &&
@@ -221,28 +225,37 @@ export function AdminAuthProvider({ children }) {
 
       setAuthError('')
       updateRecoveryMode(false)
+      isSigningInRef.current = true
 
-      const normalizedEmail = String(email || '').trim().toLowerCase()
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: normalizedEmail,
-        password: String(password || ''),
-      })
+      try {
+        const normalizedEmail = String(email || '').trim().toLowerCase()
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: normalizedEmail,
+          password: String(password || ''),
+        })
 
-      if (error) {
-        const message =
-          error.message === 'Invalid login credentials'
-            ? 'Invalid administrator email or password.'
-            : error.message || 'Sign in failed. Please check your credentials.'
-        setAuthError(message)
-        return { ok: false, message }
+        if (error) {
+          const message =
+            error.message === 'Invalid login credentials'
+              ? 'Invalid administrator email or password.'
+              : error.message || 'Sign in failed. Please check your credentials.'
+          setAuthError(message)
+          return { ok: false, message }
+        }
+
+        const result = await verifyUserSession(data?.user || null)
+        if (!result.ok) {
+          if (result.reason === 'stale' && isAuthenticatedRef.current) {
+            return { ok: true, user: data?.user || null }
+          }
+          return { ok: false, message: result.message || UNAUTHORIZED_MESSAGE }
+        }
+
+        setAuthError('')
+        return { ok: true, user: result.user, profile: result.profile }
+      } finally {
+        isSigningInRef.current = false
       }
-
-      const result = await verifyUserSession(data?.user || null)
-      if (!result.ok) {
-        return { ok: false, message: result.message || UNAUTHORIZED_MESSAGE }
-      }
-
-      return { ok: true, user: result.user, profile: result.profile }
     },
     [verifyUserSession, updateRecoveryMode]
   )
@@ -302,6 +315,8 @@ export function AdminAuthProvider({ children }) {
         return { ok: false, message: getSupabaseConfigErrorMessage() }
       }
 
+      let verifiedSession = null
+
       if (requireCurrentPassword || currentPassword !== undefined) {
         const cleanCurrent = String(currentPassword || '')
         if (!cleanCurrent) {
@@ -335,8 +350,8 @@ export function AdminAuthProvider({ children }) {
             password: cleanCurrent,
           })
 
-        await verifyClient.auth.signOut().catch(() => {})
-
+        // Never sign out on the ephemeral verification client: Supabase defaults signOut to
+        // global scope, which revokes the active server session right before updateUser().
         if (
           verifyError ||
           !verifyData?.user?.id ||
@@ -347,13 +362,56 @@ export function AdminAuthProvider({ children }) {
             message: 'Current password is incorrect. Please check and try again.',
           }
         }
+
+        verifiedSession = verifyData.session || null
       }
 
-      const { data, error } = await supabase.auth.updateUser({ password: newPassword })
+      // Ensure the main client holds a live session before updating password
+      const { data: sessionSnapshot } = await supabase.auth.getSession()
+      if (!sessionSnapshot?.session) {
+        const { data: refreshed } = await supabase.auth.refreshSession().catch(() => ({ data: null }))
+        if (
+          !refreshed?.session &&
+          verifiedSession?.access_token &&
+          verifiedSession?.refresh_token
+        ) {
+          await supabase.auth.setSession({
+            access_token: verifiedSession.access_token,
+            refresh_token: verifiedSession.refresh_token,
+          })
+        }
+      }
+
+      let { data, error } = await supabase.auth.updateUser({ password: newPassword })
+
+      // If the active server session expired between verification and updateUser, sync the freshly
+      // password-verified session onto the main client and retry once cleanly.
+      const isMissingSessionErr =
+        error &&
+        /auth session missing|session_not_found|session.*not found|jwt expired/i.test(
+          error.message || ''
+        )
+      if (
+        isMissingSessionErr &&
+        verifiedSession?.access_token &&
+        verifiedSession?.refresh_token
+      ) {
+        await supabase.auth.setSession({
+          access_token: verifiedSession.access_token,
+          refresh_token: verifiedSession.refresh_token,
+        })
+        const retryResult = await supabase.auth.updateUser({ password: newPassword })
+        data = retryResult.data
+        error = retryResult.error
+      }
+
       if (error) {
+        const friendlyMsg = /auth session missing|session_not_found/i.test(error.message || '')
+          ? 'Your administrator session expired. Please sign in again and retry.'
+          : error.message || 'Unable to update password. Please try again.'
         return {
           ok: false,
-          message: error.message || 'Unable to update password. Please try again.',
+          message: friendlyMsg,
         }
       }
 

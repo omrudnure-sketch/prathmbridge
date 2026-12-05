@@ -28,7 +28,7 @@ export default function PrivacyPolicy() {
   useDocumentMeta({
     exactTitle: 'Privacy Policy & Student Data Notice | PrathmBridge',
     description:
-      'Read the PrathmBridge Privacy Policy covering student enquiry data collection, HTTPS Web3Forms delivery, and deletion requests.',
+      'Read the PrathmBridge Privacy Policy covering student enquiry data collection, encrypted Supabase database storage, and deletion requests.',
     path: '/privacy-policy',
     schemas,
   })
@@ -73,21 +73,24 @@ export default function PrivacyPolicy() {
 
           <div>
             <h2 className="font-display text-xl font-bold text-[var(--pb-ink)]">
-              3. Form Processing &amp; Security
+              3. Form Processing, Storage &amp; Security
             </h2>
             <p className="mt-2">
-              Enquiry forms are transmitted securely over HTTPS via our configured form-handling
-              service (Web3Forms) to reach our admissions inbox without storing sensitive credentials
-              in client-side code.
+              Enquiry submissions are validated and transmitted over HTTPS to our Supabase backend
+              and stored securely in an access-controlled PostgreSQL database protected by Row-Level
+              Security. Only authorised {SITE_CONTENT.brand.name} administrators can review enquiries,
+              update enquiry statuses, or manage admissions follow-ups. We do not expose private
+              student enquiries publicly or store administrative secrets in client-side code.
             </p>
           </div>
 
           <div>
             <h2 className="font-display text-xl font-bold text-[var(--pb-ink)]">
-              4. Requesting Updates or Deletion
+              4. Data Retention &amp; Deletion Requests
             </h2>
             <p className="mt-2">
-              To update or request deletion of your enquiry details,{' '}
+              We retain enquiry records only as long as needed to support student admissions and
+              counselling requests. To review, update, or request deletion of your enquiry details,{' '}
               {SITE_CONTENT.contact.email ? (
                 <>
                   contact us at{' '}
@@ -97,6 +100,18 @@ export default function PrivacyPolicy() {
                   >
                     {SITE_CONTENT.contact.email}
                   </a>
+                  {SITE_CONTENT.contact.phone && (
+                    <>
+                      {' '}
+                      or call{' '}
+                      <a
+                        href={`tel:${SITE_CONTENT.contact.phone.replace(/\s+/g, '')}`}
+                        className="font-medium text-[var(--pb-brand-text)] underline"
+                      >
+                        {SITE_CONTENT.contact.phone}
+                      </a>
+                    </>
+                  )}
                 </>
               ) : (
                 <>

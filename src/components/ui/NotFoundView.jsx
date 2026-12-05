@@ -33,6 +33,7 @@ export function NotFoundView({
           </p>
 
           <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <h2 className="sr-only">Navigation options</h2>
             {primaryCta && (
               <Button to={primaryCta.to} variant="primary" size="md" className="rounded-full px-6">
                 {primaryCta.label}

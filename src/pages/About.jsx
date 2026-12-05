@@ -4,6 +4,7 @@ import { CheckCircle2 } from 'lucide-react'
 import { SITE_CONTENT } from '../data/siteContent'
 import { buildBreadcrumbSchema } from '../data/seo'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
+import { usePublishedCourses } from '../hooks/usePublishedCourses'
 import { useSeoCollector } from '../hooks/useSeoCollector'
 import { PageTransition } from '../components/ui/PageTransition'
 import { SectionHeading } from '../components/ui/SectionHeading'
@@ -12,6 +13,7 @@ import { CtaBanner } from '../components/layout/CtaBanner'
 import { resolvePublicAssetUrl } from '../utils/assets'
 
 export default function About() {
+  const { courses } = usePublishedCourses()
   const seoCollector = useSeoCollector()
   const siteUrl = seoCollector?.siteUrl
 
@@ -103,6 +105,7 @@ export default function About() {
       {/* Mission & Vision Split */}
       <section className="border-b border-[var(--pb-border)] bg-[var(--pb-surface)]/45 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 className="sr-only">Mission and Vision</h2>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Reveal>
               <div className="flex h-full flex-col justify-between rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-card)] p-8 sm:p-10">
@@ -286,7 +289,7 @@ export default function About() {
       <CtaBanner
         eyebrow="Explore Programs"
         title="Want to See How Our Tracks Fit Your Degree Timeline?"
-        description="Browse our 22 technical programs or send an enquiry to discuss foundational and full-stack learning paths."
+        description={`Browse our ${courses.length || 23} technical programs or send an enquiry to discuss foundational and full-stack learning paths.`}
       />
     </PageTransition>
   )

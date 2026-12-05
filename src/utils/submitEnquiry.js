@@ -6,24 +6,32 @@ import {
 
 const REQUEST_TIMEOUT_MS = 12000
 
+function isJwtToken(key) {
+  return typeof key === 'string' && key.split('.').length === 3
+}
+
 async function invokeEdgeSubmit(supabaseUrl, publishableKey, payload) {
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
 
+  const headers = {
+    'Content-Type': 'application/json',
+    apikey: publishableKey,
+  }
+  if (isJwtToken(publishableKey)) {
+    headers.Authorization = `Bearer ${publishableKey}`
+  }
+
   try {
     const response = await fetch(`${supabaseUrl.replace(/\/+$/, '')}/functions/v1/submit-enquiry`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: publishableKey,
-        Authorization: `Bearer ${publishableKey}`,
-      },
+      headers,
       body: JSON.stringify(payload),
       signal: controller.signal,
     })
 
-    // Edge function not deployed yet -> allow caller to use validated PostgreSQL RPC
-    if (response.status === 404) {
+    // Edge function not deployed or gateway rejects key format -> fall back to validated PostgreSQL RPC
+    if (response.status === 404 || response.status === 401) {
       return { notDeployed: true }
     }
 

@@ -148,4 +148,5 @@ test('Admin portal omits displayed role/email identity badges and enforces curre
   )
   assert.match(authContextSrc, /createEphemeralSupabaseClient/)
   assert.match(authContextSrc, /signInWithPassword/)
+  assert.doesNotMatch(stripJsComments(authContextSrc), /verifyClient\.auth\.signOut/)
 })
