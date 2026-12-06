@@ -101,6 +101,10 @@ db.exec(`
     status TEXT NOT NULL DEFAULT 'New' CHECK (status IN ('New', 'Contacted', 'Converted', 'Rejected')),
     admin_notes TEXT NOT NULL DEFAULT '',
     source_page TEXT NOT NULL DEFAULT '/',
+    notification_status TEXT NOT NULL DEFAULT 'pending' CHECK (notification_status IN ('pending', 'sent', 'failed')),
+    notification_attempts INTEGER NOT NULL DEFAULT 0,
+    notification_sent_at TEXT NULL,
+    notification_error TEXT NULL,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
@@ -186,7 +190,17 @@ db.exec(`
   );
 `)
 
-// Upgrade pre-existing local SQLite events tables safely without losing data
+// Upgrade pre-existing local SQLite enquiries & events tables safely without losing data
+const enquiryCols = db.prepare('PRAGMA table_info(enquiries)').all()
+if (!enquiryCols.some((c) => c.name === 'notification_status')) {
+  db.exec(`
+    ALTER TABLE enquiries ADD COLUMN notification_status TEXT NOT NULL DEFAULT 'pending';
+    ALTER TABLE enquiries ADD COLUMN notification_attempts INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE enquiries ADD COLUMN notification_sent_at TEXT NULL;
+    ALTER TABLE enquiries ADD COLUMN notification_error TEXT NULL;
+  `)
+}
+
 const eventCols = db.prepare('PRAGMA table_info(events)').all()
 const hasCreatedByCol = eventCols.some((c) => c.name === 'created_by')
 const startDateCol = eventCols.find((c) => c.name === 'start_date')

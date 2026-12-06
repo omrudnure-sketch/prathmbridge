@@ -8,6 +8,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   LogOut,
+  Mail,
   Menu,
   MessageSquare,
   Settings,
@@ -15,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { BrandLogo } from '../layout/BrandLogo'
+import { useAdminAuth } from '../../hooks/useAdminAuth'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { cn } from '../../utils/cn'
 
@@ -33,9 +35,11 @@ export function AdminLayout({
   onLogout,
   children,
 }) {
+  const { user } = useAdminAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const mobileDrawerRef = useRef(null)
   const prefersReducedMotion = useReducedMotion()
+  const signedInEmail = user?.email || ''
 
   useDialogA11y({
     isOpen: mobileMenuOpen,
@@ -131,6 +135,21 @@ export function AdminLayout({
 
       {/* Footer Actions */}
       <div className="space-y-2 border-t border-[var(--pb-border)] p-4">
+        {signedInEmail && (
+          <div className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] px-3.5 py-2.5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--pb-muted-soft)]">
+              Logged in as
+            </p>
+            <p
+              title={signedInEmail}
+              className="mt-0.5 flex items-center gap-1.5 truncate text-xs font-medium text-[var(--pb-ink)]"
+            >
+              <Mail className="h-3.5 w-3.5 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
+              <span className="truncate">{signedInEmail}</span>
+            </p>
+          </div>
+        )}
+
         <Link
           to="/"
           target="_blank"
@@ -222,6 +241,16 @@ export function AdminLayout({
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
+            {signedInEmail && (
+              <div
+                title={`Signed in as ${signedInEmail}`}
+                className="hidden max-w-[260px] items-center gap-2 rounded-full border border-[var(--pb-border-strong)] bg-[var(--pb-card)] px-3.5 py-1.5 text-xs font-medium text-[var(--pb-ink)] sm:inline-flex"
+              >
+                <Mail className="h-3.5 w-3.5 shrink-0 text-[var(--pb-brand-text)]" aria-hidden="true" />
+                <span className="truncate">{signedInEmail}</span>
+              </div>
+            )}
+
             <button
               type="button"
               onClick={onLogout}

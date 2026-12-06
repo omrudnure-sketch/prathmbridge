@@ -25,61 +25,9 @@ function extractClientIp(request) {
   return realIp ? realIp.trim() : ''
 }
 
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
-
-async function sendOptionalEmailAlert(payload, courseName, enquiryId) {
-  const resendApiKey = Deno.env.get('RESEND_API_KEY')?.trim()
-  const alertTo = Deno.env.get('ADMIN_ALERT_EMAIL')?.trim()
-  const alertFrom = Deno.env.get('RESEND_FROM_EMAIL')?.trim() || 'PrathmBridge <onboarding@resend.dev>'
-
-  if (!resendApiKey || !alertTo) {
-    return
-  }
-
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 6000)
-
-  try {
-    const safeCourse = String(courseName || '').replace(/[\r\n]+/g, ' ').trim()
-    const safeName = String(payload.fullName || '').replace(/[\r\n]+/g, ' ').trim()
-
-    await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      signal: controller.signal,
-      body: JSON.stringify({
-        from: alertFrom,
-        to: [alertTo],
-        subject: `New Student Enquiry: ${safeCourse} — ${safeName}`,
-        html: `
-          <h2>New PrathmBridge Student Enquiry</h2>
-          <p><strong>Enquiry ID:</strong> ${escapeHtml(enquiryId)}</p>
-          <p><strong>Name:</strong> ${escapeHtml(payload.fullName)}</p>
-          <p><strong>Email:</strong> ${escapeHtml(payload.email)}</p>
-          <p><strong>Phone:</strong> ${escapeHtml(payload.phone)}</p>
-          <p><strong>College:</strong> ${escapeHtml(payload.college)}</p>
-          <p><strong>Program:</strong> ${escapeHtml(courseName)}</p>
-          <p><strong>Message:</strong></p>
-          <p>${escapeHtml(payload.message).replace(/\n/g, '<br />')}</p>
-        `,
-      }),
-    })
-  } catch (err) {
-    console.error('[submit-enquiry] Non-fatal email alert failure:', err)
-  } finally {
-    clearTimeout(timeoutId)
-  }
-}
+// Enquiry notification emails are handled asynchronously via the AFTER INSERT
+// database webhook invoking the dedicated `notify-enquiry` Edge Function so
+// enquiries never trigger duplicate emails regardless of submission path.
 
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') {
@@ -144,18 +92,6 @@ Deno.serve(async (request) => {
     }
     return jsonResponse(data, statusMap[data?.code] || 400)
   }
-
-  await sendOptionalEmailAlert(
-    {
-      fullName: String(body?.fullName ?? '').trim(),
-      email: String(body?.email ?? '').trim(),
-      phone: String(body?.phone ?? '').trim(),
-      college: String(body?.college ?? '').trim(),
-      message: String(body?.message ?? '').trim(),
-    },
-    data.course_name || String(body?.course ?? ''),
-    data.enquiry_id
-  )
 
   return jsonResponse(data, 200)
 })

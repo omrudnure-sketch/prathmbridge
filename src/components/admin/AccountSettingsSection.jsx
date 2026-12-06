@@ -81,6 +81,12 @@ export function AccountSettingsSection() {
 
         <dl className="divide-y divide-[var(--pb-border)] text-sm">
           <div className="py-3.5">
+            <dt className="text-xs font-medium text-[var(--pb-muted-soft)]">Login Email</dt>
+            <dd className="mt-1 break-all text-sm font-medium text-[var(--pb-ink)]">
+              {user?.email || '—'}
+            </dd>
+          </div>
+          <div className="py-3.5">
             <dt className="text-xs font-medium text-[var(--pb-muted-soft)]">User UUID</dt>
             <dd className="mt-1 break-all font-mono text-xs text-[var(--pb-muted)]">
               {adminProfile?.id || user?.id || '—'}

@@ -32,6 +32,7 @@ Run all SQL files in `supabase/migrations/` in chronological order via Supabase 
 7. `202612030007_event_draft_support.sql` — Event draft ownership tracking and draft-vs-published constraints
 8. `202612040008_add_aiml_course.sql` — Idempotent seed of the `AI & Machine Learning` course and 4 modules
 9. `202612050009_placements_and_storage.sql` — `placements` table, strict RLS policies, and `placement-images` Storage bucket (zero seed rows)
+10. `202612060010_enquiry_notifications.sql` — Email notification delivery tracking columns (`pending` / `sent` / `failed`) on `enquiries`
 
 ## 3. Provisioning an Authorised Administrator
 Admin accounts must never be registered from public pages and never rely on client-editable `user_metadata`.
@@ -52,12 +53,18 @@ Admin accounts must never be registered from public pages and never rely on clie
    WHERE id = '<USER_UUID>';
    ```
 
-## 4. Optional Edge Function (`submit-enquiry`)
-Deploying `supabase/functions/submit-enquiry/index.ts` adds real-IP extraction and optional email alerts on new enquiries:
+## 4. Edge Functions & Enquiry Email Notifications (`notify-enquiry` / `submit-enquiry`)
+New enquiries are saved in `public.enquiries` and trigger an `AFTER INSERT` Supabase Database Webhook to `supabase/functions/notify-enquiry/index.ts`, which sends an HTML email via Resend.
+
+Deploy the functions:
 ```bash
+supabase functions deploy notify-enquiry --no-verify-jwt
 supabase functions deploy submit-enquiry --no-verify-jwt
 ```
-Optional Edge Function secrets (never placed in `VITE_*` variables):
-- `RESEND_API_KEY`
-- `ADMIN_ALERT_EMAIL`
-- `RESEND_FROM_EMAIL`
+
+Required Edge Function secrets (never placed in `VITE_*` variables):
+- `RESEND_API_KEY` — Your existing Resend API key
+- `ADMIN_NOTIFICATION_EMAIL` — Destination inbox (e.g., `pb@support.prathmbridge.in`)
+- `RESEND_FROM_EMAIL` — Verified sender (e.g., `PrathamBridge <team@updates.support.prathmbridge.in>`)
+- `ENQUIRY_WEBHOOK_SECRET` — Shared secret sent by the Database Webhook in header `x-webhook-secret`
+- `PUBLIC_SITE_URL` *(optional)* — Public domain used for the Admin Enquiries link inside notification emails

@@ -78,7 +78,7 @@ export async function fetchAdminEnquiries({
   let query = supabase
     .from('enquiries')
     .select(
-      'id, full_name, email, phone, college, course_id, course_name, message, consent_accepted, status, admin_notes, source_page, created_at, updated_at',
+      'id, full_name, email, phone, college, course_id, course_name, message, consent_accepted, status, admin_notes, source_page, notification_status, notification_sent_at, notification_error, created_at, updated_at',
       { count: 'exact' }
     )
     .order('created_at', { ascending: false })
@@ -130,7 +130,7 @@ export async function fetchAllEnquiriesForCsv(filters = {}) {
   let query = supabase
     .from('enquiries')
     .select(
-      'id, full_name, email, phone, college, course_name, status, message, admin_notes, source_page, created_at, updated_at'
+      'id, full_name, email, phone, college, course_name, status, message, admin_notes, source_page, notification_status, notification_sent_at, created_at, updated_at'
     )
     .order('created_at', { ascending: false })
     .limit(5000)
@@ -155,7 +155,7 @@ export async function updateAdminEnquiry(id, { status, adminNotes }) {
     })
     .eq('id', id)
     .select(
-      'id, full_name, email, phone, college, course_id, course_name, message, consent_accepted, status, admin_notes, source_page, created_at, updated_at'
+      'id, full_name, email, phone, college, course_id, course_name, message, consent_accepted, status, admin_notes, source_page, notification_status, notification_sent_at, notification_error, created_at, updated_at'
     )
     .single()
 

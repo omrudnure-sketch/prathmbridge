@@ -7,7 +7,7 @@ import { PlacementManagementSection } from '../../components/admin/PlacementMana
 
 export default function AdminPlacements() {
   const navigate = useNavigate()
-  const { adminUser, signOut } = useAdminAuth()
+  const { signOut } = useAdminAuth()
   const [resetKey, setResetKey] = useState(0)
 
   useDocumentMeta({
@@ -46,7 +46,6 @@ export default function AdminPlacements() {
       activeTab="placements"
       onSelectTab={handleSelectTab}
       onLogout={handleLogout}
-      adminUser={adminUser}
     >
       <PlacementManagementSection key={resetKey} />
     </AdminLayout>

@@ -23,6 +23,16 @@ export const SITE_CONTENT = {
         label: 'YouTube',
         href: 'https://youtube.com/@prathmbridge?si=kmWbKbD9jr5GKPhq',
       },
+      {
+        id: 'linkedin',
+        label: 'LinkedIn',
+        href: 'https://www.linkedin.com/company/145553474/',
+      },
+      {
+        id: 'facebook',
+        label: 'Facebook',
+        href: 'https://www.facebook.com/share/1JCdMxZ5sk/',
+      },
     ],
   },
 

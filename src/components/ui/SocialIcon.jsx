@@ -4,6 +4,8 @@ import { cn } from '../../utils/cn'
 const SOCIAL_ICON_ASSETS = {
   instagram: 'images/instagram-logo.webp',
   youtube: 'images/youtube-logo.webp',
+  linkedin: 'images/linkedin-logo.webp',
+  facebook: 'images/facebook-logo.webp',
 }
 
 /**

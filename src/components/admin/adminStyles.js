@@ -43,3 +43,9 @@ export const COURSE_STATUS_BADGE_CLASSES = {
   draft:
     'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100',
 }
+
+export const NOTIFICATION_STATUS_BADGE_CLASSES = {
+  sent: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  pending: 'border-amber-200 bg-amber-50 text-amber-800',
+  failed: 'border-rose-200 bg-rose-50 text-rose-700',
+}

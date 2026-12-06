@@ -39,6 +39,7 @@ import {
   ADMIN_LABEL_CLASS,
   ADMIN_SECTION_TITLE_CLASS,
   ENQUIRY_STATUS_BADGE_CLASSES,
+  NOTIFICATION_STATUS_BADGE_CLASSES,
   adminFieldClass,
   adminFilterClass,
 } from './adminStyles'
@@ -46,6 +47,12 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { cn } from '../../utils/cn'
 
 const PAGE_SIZE = 15
+
+const NOTIFICATION_STATUS_LABELS = {
+  sent: 'Sent',
+  pending: 'Pending',
+  failed: 'Failed',
+}
 
 function formatDateTime(iso) {
   if (!iso) return '—'
@@ -518,14 +525,32 @@ export function EnquiryManagementSection({ initialStatusFilter = 'All' }) {
                       <span className="line-clamp-2 max-w-[200px]">{row.course_name}</span>
                     </td>
                     <td className="px-4 py-3.5">
-                      <span
-                        className={cn(
-                          'inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
-                          ENQUIRY_STATUS_BADGE_CLASSES[row.status] || ENQUIRY_STATUS_BADGE_CLASSES.New
+                      <div className="flex flex-col items-start gap-1">
+                        <span
+                          className={cn(
+                            'inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                            ENQUIRY_STATUS_BADGE_CLASSES[row.status] || ENQUIRY_STATUS_BADGE_CLASSES.New
+                          )}
+                        >
+                          {row.status}
+                        </span>
+                        {row.notification_status && (
+                          <span
+                            title={
+                              row.notification_status === 'failed' && row.notification_error
+                                ? row.notification_error
+                                : undefined
+                            }
+                            className={cn(
+                              'inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium',
+                              NOTIFICATION_STATUS_BADGE_CLASSES[row.notification_status] ||
+                                NOTIFICATION_STATUS_BADGE_CLASSES.pending
+                            )}
+                          >
+                            Alert: {NOTIFICATION_STATUS_LABELS[row.notification_status] || 'Pending'}
+                          </span>
                         )}
-                      >
-                        {row.status}
-                      </span>
+                      </div>
                     </td>
                     <td className="px-4 py-3.5 text-xs tabular-nums text-[var(--pb-muted)]">
                       {formatDateTime(row.created_at)}
@@ -723,6 +748,32 @@ export function EnquiryManagementSection({ initialStatusFilter = 'All' }) {
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--pb-border)] pt-2.5 text-xs tabular-nums text-[var(--pb-muted-soft)]">
                     <span>Submitted: {formatDateTime(selectedEnquiry.created_at)}</span>
                     <span className="min-w-0 break-all">Source: {selectedEnquiry.source_page || '/'}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--pb-border)] pt-2.5 text-xs">
+                    <span className="font-medium text-[var(--pb-muted-soft)]">Email Alert</span>
+                    <div className="flex flex-col items-end gap-1 text-right">
+                      <span
+                        className={cn(
+                          'inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                          NOTIFICATION_STATUS_BADGE_CLASSES[selectedEnquiry.notification_status || 'pending']
+                        )}
+                      >
+                        {NOTIFICATION_STATUS_LABELS[selectedEnquiry.notification_status || 'pending'] ||
+                          'Pending'}
+                      </span>
+                      {selectedEnquiry.notification_status === 'sent' &&
+                        selectedEnquiry.notification_sent_at && (
+                          <span className="text-[11px] tabular-nums text-[var(--pb-muted-soft)]">
+                            Sent {formatDateTime(selectedEnquiry.notification_sent_at)}
+                          </span>
+                        )}
+                      {selectedEnquiry.notification_status === 'failed' &&
+                        selectedEnquiry.notification_error && (
+                          <span className="max-w-xs break-words text-[11px] text-rose-600">
+                            {selectedEnquiry.notification_error}
+                          </span>
+                        )}
+                    </div>
                   </div>
                 </div>
 
