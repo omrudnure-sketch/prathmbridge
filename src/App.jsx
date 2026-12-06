@@ -109,10 +109,38 @@ function AppRoutesShell({ serverPages = null }) {
             <Route path="/admin" element={<AdminEntryRedirect />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route
+              path="/admin/reset-password"
+              element={<AdminLogin initialView="forgot" />}
+            />
+            <Route
               path="/admin/dashboard"
               element={
                 <AdminRouteGuard>
                   <AdminDashboard />
+                </AdminRouteGuard>
+              }
+            />
+            <Route
+              path="/admin/courses"
+              element={
+                <AdminRouteGuard>
+                  <AdminDashboard forcedTab="courses" />
+                </AdminRouteGuard>
+              }
+            />
+            <Route
+              path="/admin/enquiries"
+              element={
+                <AdminRouteGuard>
+                  <AdminDashboard forcedTab="enquiries" />
+                </AdminRouteGuard>
+              }
+            />
+            <Route
+              path="/admin/settings"
+              element={
+                <AdminRouteGuard>
+                  <AdminDashboard forcedTab="settings" />
                 </AdminRouteGuard>
               }
             />

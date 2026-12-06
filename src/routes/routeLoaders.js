@@ -44,9 +44,14 @@ export async function preloadRouteForPath(rawPathname) {
     await routeLoaders.privacyPolicy()
   } else if (pathname === '/licenses') {
     await routeLoaders.licenses()
-  } else if (pathname === '/admin/login') {
+  } else if (pathname === '/admin/login' || pathname === '/admin/reset-password') {
     await routeLoaders.adminLogin()
-  } else if (pathname === '/admin/dashboard') {
+  } else if (
+    pathname === '/admin/dashboard' ||
+    pathname === '/admin/courses' ||
+    pathname === '/admin/enquiries' ||
+    pathname === '/admin/settings'
+  ) {
     await routeLoaders.adminDashboard()
   } else if (pathname === '/admin/events') {
     await routeLoaders.adminEvents()

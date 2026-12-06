@@ -10,23 +10,23 @@ import { AccountSettingsSection } from '../../components/admin/AccountSettingsSe
 
 const VALID_TABS = ['overview', 'courses', 'enquiries', 'settings']
 
-export default function AdminDashboard() {
-  useDocumentMeta({
-    exactTitle: 'Admin Dashboard | PrathmBridge',
-    description: 'PrathmBridge course management and student enquiry administration dashboard.',
-    path: '/admin/dashboard',
-    noindex: true,
-    schemas: [],
-  })
-
+export default function AdminDashboard({ forcedTab = null }) {
   const navigate = useNavigate()
   const { signOut } = useAdminAuth()
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const rawTab = searchParams.get('tab')
+  const rawTab = forcedTab || searchParams.get('tab')
   const activeTab = VALID_TABS.includes(rawTab) ? rawTab : 'overview'
   const createCourseMode = searchParams.get('action') === 'new'
   const requestedEnquiryStatus = searchParams.get('status') || 'All'
+
+  useDocumentMeta({
+    exactTitle: 'Admin Dashboard | PrathmBridge',
+    description: 'PrathmBridge course management and student enquiry administration dashboard.',
+    path: forcedTab === 'courses' ? '/admin/courses' : '/admin/dashboard',
+    noindex: true,
+    schemas: [],
+  })
 
   const handleSelectTab = useCallback(
     (tabId) => {
@@ -38,13 +38,29 @@ export default function AdminDashboard() {
         navigate('/admin/placements')
         return
       }
+      if (tabId === 'courses') {
+        if (forcedTab === 'courses') {
+          if (createCourseMode) setSearchParams({}, { replace: true })
+          return
+        }
+        navigate('/admin/courses')
+        return
+      }
+      if (forcedTab) {
+        if (tabId === 'overview') {
+          navigate('/admin/dashboard')
+        } else {
+          navigate(`/admin/dashboard?tab=${encodeURIComponent(tabId)}`)
+        }
+        return
+      }
       if (tabId === 'overview') {
         setSearchParams({}, { replace: true })
       } else {
         setSearchParams({ tab: tabId }, { replace: true })
       }
     },
-    [navigate, setSearchParams]
+    [navigate, setSearchParams, forcedTab, createCourseMode]
   )
 
   const handleLogout = async () => {
@@ -78,7 +94,10 @@ export default function AdminDashboard() {
           startInCreateMode={createCourseMode}
           onExitCreateMode={() => {
             if (createCourseMode) {
-              setSearchParams({ tab: 'courses' }, { replace: true })
+              setSearchParams(
+                forcedTab === 'courses' ? {} : { tab: 'courses' },
+                { replace: true }
+              )
             }
           }}
         />

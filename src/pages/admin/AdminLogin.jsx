@@ -18,11 +18,14 @@ import { BrandLogo } from '../../components/layout/BrandLogo'
 import { Button } from '../../components/ui/Button'
 import { ADMIN_LABEL_CLASS, adminFieldClass } from '../../components/admin/adminStyles'
 
-export default function AdminLogin() {
+export default function AdminLogin({ initialView = 'login' }) {
   useDocumentMeta({
-    exactTitle: 'Admin Sign In | PrathmBridge',
+    exactTitle:
+      initialView === 'forgot'
+        ? 'Reset Admin Password | PrathmBridge'
+        : 'Admin Sign In | PrathmBridge',
     description: 'Authorised PrathmBridge administrator portal sign in.',
-    path: '/admin/login',
+    path: initialView === 'forgot' ? '/admin/reset-password' : '/admin/login',
     noindex: true,
     schemas: [],
   })
@@ -47,7 +50,7 @@ export default function AdminLogin() {
   const redirectTarget =
     typeof rawFrom === 'string' && rawFrom.startsWith('/admin/') ? rawFrom : '/admin/dashboard'
 
-  const [view, setView] = useState('login') // 'login' | 'forgot' | 'recovery'
+  const [view, setView] = useState(() => (initialView === 'forgot' ? 'forgot' : 'login')) // 'login' | 'forgot' | 'recovery'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)

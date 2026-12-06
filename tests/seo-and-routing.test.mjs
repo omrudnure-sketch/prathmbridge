@@ -106,6 +106,24 @@ test('Generated robots.txt, sitemap.xml, vercel.json, and netlify.toml enforce a
   assert.match(netlifyToml, /from\s*=\s*"\/events\/\*"/)
   assert.match(netlifyToml, /X-Robots-Tag\s*=\s*"noindex, nofollow"/)
 
+  const htaccess = fs.readFileSync(path.join(ROOT_DIR, 'public/.htaccess'), 'utf8')
+  assert.match(htaccess, /RewriteEngine\s+On/i)
+  assert.match(htaccess, /RewriteCond\s+%\{REQUEST_FILENAME\}\s+-f/i)
+  assert.match(htaccess, /RewriteRule\s+\.\s+\/index\.html\s+\[L\]/i)
+
+  const appSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/App.jsx'), 'utf8')
+  for (const route of [
+    '/admin',
+    '/admin/login',
+    '/admin/reset-password',
+    '/admin/dashboard',
+    '/admin/courses',
+    '/admin/events',
+    '/admin/placements',
+  ]) {
+    assert.ok(appSrc.includes(`path="${route}"`), `Missing route registration for ${route}`)
+  }
+
   const distRobotsPath = path.join(ROOT_DIR, 'dist/robots.txt')
   const distSitemapPath = path.join(ROOT_DIR, 'dist/sitemap.xml')
   if (fs.existsSync(distRobotsPath)) {
