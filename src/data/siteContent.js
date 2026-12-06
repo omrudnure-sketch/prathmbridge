@@ -426,7 +426,13 @@ export const SITE_CONTENT = {
       { label: 'Events & Hackathons', path: '/events/' },
       { label: 'Placements', path: '/placements/' },
       { label: 'Contact Us', path: '/contact/' },
+    ],
+    legalLinks: [
       { label: 'Privacy Policy', path: '/privacy-policy/' },
+      { label: 'Terms & Conditions', path: '/terms-and-conditions/' },
+      { label: 'Refund & Cancellation', path: '/refund-and-cancellation-policy/' },
+      { label: 'Placement Assistance Policy', path: '/placement-assistance-policy/' },
+      { label: 'Cookie Policy', path: '/cookie-policy/' },
     ],
     featuredTracks: [
       { label: 'FullStack Development', path: '/courses/?category=FullStack+Development' },

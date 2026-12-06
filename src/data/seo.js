@@ -406,6 +406,10 @@ export const STATIC_INDEXABLE_ROUTES = [
   { path: '/apply/' },
   { path: '/contact/' },
   { path: '/privacy-policy/' },
+  { path: '/placement-assistance-policy/' },
+  { path: '/terms-and-conditions/' },
+  { path: '/refund-and-cancellation-policy/' },
+  { path: '/cookie-policy/' },
   { path: '/licenses/' },
 ]
 

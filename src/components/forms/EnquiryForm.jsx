@@ -387,12 +387,12 @@ export function EnquiryForm({ preselectedCourse = '' }) {
             className="mt-1 h-4 w-4 rounded border-[var(--pb-border-strong)] bg-[var(--pb-card-subtle)] text-[var(--pb-brand-text)] focus:ring-[var(--pb-brand)]"
           />
           <span>
-            I agree to share my enquiry details so PrathmBridge can contact me regarding course
-            information, in line with the{' '}
+            I have read and understood the PrathmBridge{' '}
             <Link to="/privacy-policy/" className="font-medium text-[var(--pb-brand-text)] underline">
               Privacy Policy
-            </Link>
-            . <span className={requiredClass}>*</span>
+            </Link>{' '}
+            and agree to the processing of my personal information for responding to my enquiry.{' '}
+            <span className={requiredClass}>*</span>
           </span>
         </label>
         {errors.consent && (

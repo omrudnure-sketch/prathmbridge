@@ -8,6 +8,10 @@ export const routeLoaders = {
   apply: () => import('../pages/Apply'),
   contact: () => import('../pages/Contact'),
   privacyPolicy: () => import('../pages/PrivacyPolicy'),
+  placementAssistancePolicy: () => import('../pages/PlacementAssistancePolicy'),
+  termsAndConditions: () => import('../pages/TermsAndConditions'),
+  refundPolicy: () => import('../pages/RefundPolicy'),
+  cookiePolicy: () => import('../pages/CookiePolicy'),
   licenses: () => import('../pages/Licenses'),
   notFound: () => import('../pages/NotFound'),
   adminLogin: () => import('../pages/admin/AdminLogin'),
@@ -42,6 +46,14 @@ export async function preloadRouteForPath(rawPathname) {
     await routeLoaders.contact()
   } else if (pathname === '/privacy-policy') {
     await routeLoaders.privacyPolicy()
+  } else if (pathname === '/placement-assistance-policy') {
+    await routeLoaders.placementAssistancePolicy()
+  } else if (pathname === '/terms-and-conditions') {
+    await routeLoaders.termsAndConditions()
+  } else if (pathname === '/refund-and-cancellation-policy') {
+    await routeLoaders.refundPolicy()
+  } else if (pathname === '/cookie-policy') {
+    await routeLoaders.cookiePolicy()
   } else if (pathname === '/licenses') {
     await routeLoaders.licenses()
   } else if (pathname === '/admin/login' || pathname === '/admin/reset-password') {

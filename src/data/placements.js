@@ -67,9 +67,9 @@ export const PLACEMENTS_CONTENT = {
 
   faqs: [
     {
-      question: 'Do you promise guaranteed job placements?',
+      question: 'Does PrathmBridge provide placement assistance and career support?',
       answer:
-        'No—we avoid fake guarantees and focus on what gets candidates hired: hands-on skills, real projects, interview drills, and portfolio guidance.',
+        'Yes! PrathmBridge provides placement assistance and career support to help eligible learners prepare for employment opportunities. Support may include resume building, portfolio development, mock interviews, technical interview preparation, career guidance, and sharing relevant job opportunities. PrathmBridge does not guarantee job placement, employment offers, interviews, or salary packages.',
     },
     {
       question: 'When does placement preparation start?',

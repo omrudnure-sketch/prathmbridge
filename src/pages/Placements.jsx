@@ -1,4 +1,5 @@
 import { useId, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion, useScroll } from 'framer-motion'
 import { AlertCircle, ChevronDown, GraduationCap, RefreshCw, User } from 'lucide-react'
 import { PLACEMENTS_CONTENT } from '../data/placements'
@@ -303,6 +304,14 @@ export default function Placements() {
                 </div>
               )
             })}
+          </div>
+          <div className="mt-8 text-center">
+            <Link
+              to="/placement-assistance-policy/"
+              className="inline-flex items-center text-xs font-semibold text-[var(--pb-brand-text)] underline underline-offset-4 hover:opacity-85 sm:text-sm"
+            >
+              Read our full Placement Assistance Policy
+            </Link>
           </div>
         </div>
       </section>

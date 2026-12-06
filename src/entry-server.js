@@ -12,6 +12,10 @@ import Placements from './pages/Placements.jsx'
 import Apply from './pages/Apply.jsx'
 import Contact from './pages/Contact.jsx'
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx'
+import PlacementAssistancePolicy from './pages/PlacementAssistancePolicy.jsx'
+import TermsAndConditions from './pages/TermsAndConditions.jsx'
+import RefundPolicy from './pages/RefundPolicy.jsx'
+import CookiePolicy from './pages/CookiePolicy.jsx'
 import Licenses from './pages/Licenses.jsx'
 import NotFound from './pages/NotFound.jsx'
 
@@ -25,6 +29,10 @@ const SERVER_PAGES = {
   Apply,
   Contact,
   PrivacyPolicy,
+  PlacementAssistancePolicy,
+  TermsAndConditions,
+  RefundPolicy,
+  CookiePolicy,
   Licenses,
   NotFound,
 }

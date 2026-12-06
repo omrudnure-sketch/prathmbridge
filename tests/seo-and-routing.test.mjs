@@ -58,8 +58,12 @@ test('SEO metadata isolates admin routes with noindex and excludes them from sit
     ]
   )
   assert.ok(routes.every((r) => !r.path.startsWith('/admin')))
-  assert.equal(STATIC_INDEXABLE_ROUTES.length, 9)
+  assert.equal(STATIC_INDEXABLE_ROUTES.length, 13)
   assert.ok(routes.some((r) => r.path === '/apply/'))
+  assert.ok(routes.some((r) => r.path === '/placement-assistance-policy/'))
+  assert.ok(routes.some((r) => r.path === '/terms-and-conditions/'))
+  assert.ok(routes.some((r) => r.path === '/refund-and-cancellation-policy/'))
+  assert.ok(routes.some((r) => r.path === '/cookie-policy/'))
   assert.ok(routes.some((r) => r.path === '/licenses/'))
   assert.ok(routes.some((r) => r.path === '/events/'))
   assert.ok(routes.some((r) => r.path === '/events/ai-hackathon-2026/'))
@@ -212,6 +216,35 @@ test('Official client WebP logo, transparent derivative, favicons, and base-path
   assert.match(indexHtml, /favicon-32x32\.png/)
   assert.match(indexHtml, /apple-touch-icon\.png/)
   assert.doesNotMatch(indexHtml, /favicon\.svg/)
+})
+
+test('Legal policy routes, footer links, and placement non-guarantee language stay accurate', () => {
+  const appSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/App.jsx'), 'utf8')
+  for (const policyPath of [
+    '/privacy-policy',
+    '/placement-assistance-policy',
+    '/terms-and-conditions',
+    '/refund-and-cancellation-policy',
+    '/cookie-policy',
+  ]) {
+    assert.ok(appSrc.includes(`path="${policyPath}"`), `Missing route ${policyPath}`)
+  }
+
+  assert.equal(SITE_CONTENT.footer.legalLinks.length, 5)
+  assert.ok(
+    SITE_CONTENT.footer.legalLinks.every((item) => item.path.startsWith('/') && item.path.endsWith('/'))
+  )
+
+  const placementsSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/data/placements.js'), 'utf8')
+  assert.doesNotMatch(placementsSrc, /100%\s+placement|guaranteed\s+job/i)
+  assert.match(placementsSrc, /Does PrathmBridge provide placement assistance and career support\?/)
+
+  const enquiryFormSrc = fs.readFileSync(
+    path.join(ROOT_DIR, 'src/components/forms/EnquiryForm.jsx'),
+    'utf8'
+  )
+  assert.match(enquiryFormSrc, /I have read and understood the PrathmBridge/)
+  assert.match(enquiryFormSrc, /to="\/privacy-policy\/"/)
 })
 
 test('Homepage SkillsShowcase tracks match the 5 core course categories cleanly', () => {

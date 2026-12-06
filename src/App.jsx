@@ -21,6 +21,10 @@ const LazyPlacements = lazy(routeLoaders.placements)
 const LazyApply = lazy(routeLoaders.apply)
 const LazyContact = lazy(routeLoaders.contact)
 const LazyPrivacyPolicy = lazy(routeLoaders.privacyPolicy)
+const LazyPlacementAssistancePolicy = lazy(routeLoaders.placementAssistancePolicy)
+const LazyTermsAndConditions = lazy(routeLoaders.termsAndConditions)
+const LazyRefundPolicy = lazy(routeLoaders.refundPolicy)
+const LazyCookiePolicy = lazy(routeLoaders.cookiePolicy)
 const LazyLicenses = lazy(routeLoaders.licenses)
 const LazyNotFound = lazy(routeLoaders.notFound)
 
@@ -74,6 +78,11 @@ function PublicRoutes({ serverPages = null }) {
   const ApplyComp = serverPages?.Apply || LazyApply
   const ContactComp = serverPages?.Contact || LazyContact
   const PrivacyPolicyComp = serverPages?.PrivacyPolicy || LazyPrivacyPolicy
+  const PlacementAssistancePolicyComp =
+    serverPages?.PlacementAssistancePolicy || LazyPlacementAssistancePolicy
+  const TermsAndConditionsComp = serverPages?.TermsAndConditions || LazyTermsAndConditions
+  const RefundPolicyComp = serverPages?.RefundPolicy || LazyRefundPolicy
+  const CookiePolicyComp = serverPages?.CookiePolicy || LazyCookiePolicy
   const LicensesComp = serverPages?.Licenses || LazyLicenses
   const NotFoundComp = serverPages?.NotFound || LazyNotFound
 
@@ -90,6 +99,13 @@ function PublicRoutes({ serverPages = null }) {
         <Route path="/apply" element={<ApplyComp />} />
         <Route path="/contact" element={<ContactComp />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyComp />} />
+        <Route
+          path="/placement-assistance-policy"
+          element={<PlacementAssistancePolicyComp />}
+        />
+        <Route path="/terms-and-conditions" element={<TermsAndConditionsComp />} />
+        <Route path="/refund-and-cancellation-policy" element={<RefundPolicyComp />} />
+        <Route path="/cookie-policy" element={<CookiePolicyComp />} />
         <Route path="/licenses" element={<LicensesComp />} />
         <Route path="*" element={<NotFoundComp />} />
       </Routes>

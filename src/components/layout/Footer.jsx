@@ -18,7 +18,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Summary */}
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <Link
               to="/"
               className="inline-block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
@@ -50,7 +50,7 @@ export function Footer() {
           </div>
 
           {/* Course Categories */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-2">
             <h2 className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-white">
               Program Tracks
             </h2>
@@ -62,6 +62,25 @@ export function Footer() {
                     className="text-slate-300 transition-colors hover:text-white"
                   >
                     {track.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Legal Policies */}
+          <div className="lg:col-span-2">
+            <h2 className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-white">
+              Legal
+            </h2>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {footer.legalLinks.map((link) => (
+                <li key={link.path}>
+                  <Link
+                    to={link.path}
+                    className="text-slate-300 transition-colors hover:text-white"
+                  >
+                    {link.label}
                   </Link>
                 </li>
               ))}
@@ -152,6 +171,9 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-5">
             <Link to="/privacy-policy/" className="transition-colors hover:text-white">
               Privacy Policy
+            </Link>
+            <Link to="/placement-assistance-policy/" className="transition-colors hover:text-white">
+              Placement Policy
             </Link>
             <Link to="/licenses/" className="transition-colors hover:text-white">
               Open-Source Notices
