@@ -27,7 +27,7 @@ export function CourseCard({ course, showApplyButton = true }) {
 
       {/* Top 16:9 Language / Course Visual */}
       <Link
-        to={`/courses/${course.slug}`}
+        to={`/courses/${course.slug}/`}
         className="block overflow-hidden rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-card-subtle)]"
         aria-label={`View details for ${course.title}`}
       >
@@ -51,7 +51,7 @@ export function CourseCard({ course, showApplyButton = true }) {
         </span>
 
         <h3 className="mt-2 font-display text-xl font-bold tracking-tight text-[var(--pb-ink)] transition-colors group-hover:text-[var(--pb-brand-text)]">
-          <Link to={`/courses/${course.slug}`}>
+          <Link to={`/courses/${course.slug}/`}>
             {course.title}
           </Link>
         </h3>
@@ -65,7 +65,7 @@ export function CourseCard({ course, showApplyButton = true }) {
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
         {showApplyButton && (
           <Button
-            to={`/apply?course=${encodeURIComponent(course.title)}`}
+            to={`/apply/?course=${encodeURIComponent(course.title)}`}
             variant="primary"
             size="sm"
             className="min-w-[116px] flex-1 rounded-full"
@@ -75,7 +75,7 @@ export function CourseCard({ course, showApplyButton = true }) {
         )}
 
         <Button
-          to={`/courses/${course.slug}`}
+          to={`/courses/${course.slug}/`}
           variant="secondary"
           size="sm"
           className="min-w-[126px] flex-1 rounded-full group/btn"

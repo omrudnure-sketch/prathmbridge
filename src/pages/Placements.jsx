@@ -23,7 +23,7 @@ export default function Placements() {
       buildBreadcrumbSchema(
         [
           { name: 'Home', path: '/' },
-          { name: 'Placements & Career Support', path: '/placements' },
+          { name: 'Placements & Career Support', path: '/placements/' },
         ],
         siteUrl
       ),
@@ -36,7 +36,7 @@ export default function Placements() {
     exactTitle: 'Placements, Career & Technical Interview Prep | PrathmBridge',
     description:
       'Explore technical interview preparation, career preparation workflows, and student placement stories shared directly by PrathmBridge.',
-    path: '/placements',
+    path: '/placements/',
     schemas,
   })
 

@@ -105,7 +105,7 @@ export function SkillsShowcase() {
                           {visibleCourses.map((course) => (
                             <Link
                               key={course.slug}
-                              to={`/courses/${course.slug}`}
+                              to={`/courses/${course.slug}/`}
                               className="rounded-lg border border-[var(--pb-border)] bg-[var(--pb-card-subtle)] px-2.5 py-1 font-sans text-xs font-medium text-[var(--pb-ink)] transition-colors hover:border-[var(--pb-brand-border)] hover:text-[var(--pb-brand-text)]"
                             >
                               {categoryCourses.length <= 2
@@ -175,14 +175,14 @@ export function SkillsShowcase() {
 
               <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-[var(--pb-border)] pt-4">
                 <Link
-                  to="/courses"
+                  to="/courses/"
                   className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[var(--pb-brand-text)] hover:underline"
                 >
                   <span>Browse All Programs</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
                 <Link
-                  to="/contact"
+                  to="/contact/"
                   className="font-sans text-xs font-semibold text-[var(--pb-muted)] transition-colors hover:text-[var(--pb-ink)]"
                 >
                   Request Guidance

@@ -17,7 +17,7 @@ export default function PrivacyPolicy() {
       buildBreadcrumbSchema(
         [
           { name: 'Home', path: '/' },
-          { name: 'Privacy Policy', path: '/privacy-policy' },
+          { name: 'Privacy Policy', path: '/privacy-policy/' },
         ],
         siteUrl
       ),
@@ -29,7 +29,7 @@ export default function PrivacyPolicy() {
     exactTitle: 'Privacy Policy & Student Data Notice | PrathmBridge',
     description:
       'Read the PrathmBridge Privacy Policy covering student enquiry data collection, encrypted Supabase database storage, and deletion requests.',
-    path: '/privacy-policy',
+    path: '/privacy-policy/',
     schemas,
   })
 
@@ -116,7 +116,7 @@ export default function PrivacyPolicy() {
               ) : (
                 <>
                   submit a request via our{' '}
-                  <Link to="/contact" className="font-medium text-[var(--pb-brand-text)] underline">
+                  <Link to="/contact/" className="font-medium text-[var(--pb-brand-text)] underline">
                     Contact page
                   </Link>
                 </>
@@ -126,7 +126,7 @@ export default function PrivacyPolicy() {
           </div>
 
           <div className="pt-4">
-            <Button to="/contact" variant="primary" size="md">
+            <Button to="/contact/" variant="primary" size="md">
               Return to Contact Page
             </Button>
           </div>

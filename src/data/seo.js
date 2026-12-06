@@ -1,6 +1,15 @@
 import { PLACEMENTS_CONTENT } from './placements.js'
 import { SITE_CONTENT } from './siteContent.js'
 
+export function normalizeCanonicalPath(rawPath = '/') {
+  const str = String(rawPath || '/').trim()
+  if (!str) return '/'
+  const [rawPathname, rawQuery] = str.split('?')
+  const collapsed = `/${rawPathname.replace(/^\/+|\/+$/g, '')}`.replace(/\/{2,}/g, '/')
+  const pathnameWithSlash = collapsed === '/' ? '/' : `${collapsed}/`
+  return rawQuery ? `${pathnameWithSlash}?${rawQuery}` : pathnameWithSlash
+}
+
 export function normalizeSiteUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return ''
   let cleaned = rawUrl.trim().replace(/\/+$/, '')
@@ -8,7 +17,7 @@ export function normalizeSiteUrl(rawUrl) {
     return ''
   }
   if (!/^https?:\/\//i.test(cleaned)) {
-    const isLocal = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(cleaned)
+    const isLocal = /^(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(cleaned)
     cleaned = `${isLocal ? 'http' : 'https'}://${cleaned}`
   }
   try {
@@ -72,9 +81,10 @@ export function buildCourseSeoDescription(course) {
 }
 
 function buildAbsoluteUrl(siteUrl, path) {
-  if (!siteUrl) return null
-  const normalizedPath = path === '/' ? '/' : path.startsWith('/') ? path : `/${path}`
-  return `${siteUrl}${normalizedPath}`
+  const normalizedSite = normalizeSiteUrl(siteUrl)
+  if (!normalizedSite) return null
+  const canonicalPath = normalizeCanonicalPath(path)
+  return canonicalPath === '/' ? `${normalizedSite}/` : `${normalizedSite}${canonicalPath}`
 }
 
 export function buildOrganizationSchema(siteUrl) {
@@ -85,10 +95,11 @@ export function buildOrganizationSchema(siteUrl) {
     description:
       'Educational technology platform bridging college students and the technology industry through practical engineering programs in AI & ML, Software Development, Data Science, Mobile, and Core CS.',
   }
-  if (siteUrl) {
-    schema['@id'] = `${siteUrl}/#organization`
-    schema.url = `${siteUrl}/`
-    schema.logo = `${siteUrl}/images/prathambridge-logo.webp`
+  const normalizedSite = normalizeSiteUrl(siteUrl)
+  if (normalizedSite) {
+    schema['@id'] = `${normalizedSite}/#organization`
+    schema.url = `${normalizedSite}/`
+    schema.logo = `${normalizedSite}/images/prathambridge-logo.webp`
   }
   if (SITE_CONTENT.contact.email) {
     schema.email = SITE_CONTENT.contact.email
@@ -110,10 +121,11 @@ export function buildWebsiteSchema(siteUrl) {
     description:
       'Industry-focused engineering learning tracks, hands-on projects, and career preparation for college students.',
   }
-  if (siteUrl) {
-    schema['@id'] = `${siteUrl}/#website`
-    schema.url = `${siteUrl}/`
-    schema.publisher = { '@id': `${siteUrl}/#organization` }
+  const normalizedSite = normalizeSiteUrl(siteUrl)
+  if (normalizedSite) {
+    schema['@id'] = `${normalizedSite}/#website`
+    schema.url = `${normalizedSite}/`
+    schema.publisher = { '@id': `${normalizedSite}/#organization` }
   }
   return schema
 }
@@ -153,15 +165,16 @@ export function buildFaqSchema(faqs) {
 }
 
 export function buildCourseSchema(course, siteUrl) {
+  const normalizedSite = normalizeSiteUrl(siteUrl)
   const provider = {
     '@type': 'EducationalOrganization',
     name: SITE_CONTENT.brand.name,
   }
-  if (siteUrl) {
-    provider.url = `${siteUrl}/`
+  if (normalizedSite) {
+    provider.url = `${normalizedSite}/`
   }
 
-  const courseUrl = buildAbsoluteUrl(siteUrl, `/courses/${course.slug}`)
+  const courseUrl = buildAbsoluteUrl(normalizedSite, `/courses/${course.slug}/`)
   const bannerImage = course.bannerImage || course.courseImage || ''
   const isRasterImage =
     typeof bannerImage === 'string' && bannerImage && !bannerImage.toLowerCase().endsWith('.svg')
@@ -178,7 +191,7 @@ export function buildCourseSchema(course, siteUrl) {
 
   if (isRasterImage) {
     schema.image = bannerImage.startsWith('/')
-      ? buildAbsoluteUrl(siteUrl, bannerImage) || bannerImage
+      ? `${normalizedSite}${bannerImage}` || bannerImage
       : bannerImage
   }
 
@@ -239,7 +252,8 @@ export function buildEventSeoDescription(event) {
 export function buildEventSchema(event, siteUrl) {
   if (!event) return null
 
-  const eventUrl = buildAbsoluteUrl(siteUrl, `/events/${event.slug}`)
+  const normalizedSite = normalizeSiteUrl(siteUrl)
+  const eventUrl = buildAbsoluteUrl(normalizedSite, `/events/${event.slug}/`)
   const attendanceMode =
     event.eventMode === 'Offline'
       ? 'https://schema.org/OfflineEventAttendanceMode'
@@ -277,13 +291,15 @@ export function buildEventSchema(event, siteUrl) {
     organizer: {
       '@type': 'Organization',
       name: event.organiser || SITE_CONTENT.brand.name,
-      ...(siteUrl ? { url: siteUrl } : {}),
+      ...(normalizedSite ? { url: `${normalizedSite}/` } : {}),
     },
   }
 
   if (event.bannerUrl) {
     const resolvedBanner = event.bannerUrl.startsWith('/')
-      ? buildAbsoluteUrl(siteUrl, event.bannerUrl) || event.bannerUrl
+      ? normalizedSite
+        ? `${normalizedSite}${event.bannerUrl}`
+        : event.bannerUrl
       : event.bannerUrl
     schema.image = [resolvedBanner]
   }
@@ -383,14 +399,14 @@ export function resolvePageSeo(
 
 export const STATIC_INDEXABLE_ROUTES = [
   { path: '/' },
-  { path: '/courses' },
-  { path: '/events' },
-  { path: '/about' },
-  { path: '/placements' },
-  { path: '/apply' },
-  { path: '/contact' },
-  { path: '/privacy-policy' },
-  { path: '/licenses' },
+  { path: '/courses/' },
+  { path: '/events/' },
+  { path: '/about/' },
+  { path: '/placements/' },
+  { path: '/apply/' },
+  { path: '/contact/' },
+  { path: '/privacy-policy/' },
+  { path: '/licenses/' },
 ]
 
 function formatSitemapLastmod(rawDate) {
@@ -408,7 +424,7 @@ export function getAllIndexableRoutes(courses = [], events = []) {
         course.updatedAt || course.updated_at || course.createdAt || course.created_at
       )
       return {
-        path: `/courses/${course.slug}`,
+        path: normalizeCanonicalPath(`/courses/${course.slug}`),
         ...(lastmod ? { lastmod } : {}),
       }
     })
@@ -418,7 +434,7 @@ export function getAllIndexableRoutes(courses = [], events = []) {
     .map((ev) => {
       const lastmod = formatSitemapLastmod(ev.updatedAt || ev.updated_at || ev.createdAt || ev.created_at)
       return {
-        path: `/events/${ev.slug}`,
+        path: normalizeCanonicalPath(`/events/${ev.slug}`),
         ...(lastmod ? { lastmod } : {}),
       }
     })

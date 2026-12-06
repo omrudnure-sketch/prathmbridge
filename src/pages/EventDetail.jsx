@@ -30,8 +30,8 @@ export default function EventDetail() {
       buildBreadcrumbSchema(
         [
           { name: 'Home', path: '/' },
-          { name: 'Events & Hackathons', path: '/events' },
-          { name: event.title, path: `/events/${event.slug}` },
+          { name: 'Events & Hackathons', path: '/events/' },
+          { name: event.title, path: `/events/${event.slug}/` },
         ],
         siteUrl
       ),
@@ -46,7 +46,7 @@ export default function EventDetail() {
     description: loading
       ? 'Explore hackathon schedules, workshop eligibility, registration details, and results at PrathmBridge.'
       : buildEventSeoDescription(event),
-    path: event ? `/events/${event.slug}` : `/events/${slug || 'not-found'}`,
+    path: event ? `/events/${event.slug}/` : `/events/${slug || 'not-found'}/`,
     noindex: !loading && !event,
     ogImage: event?.bannerUrl || undefined,
     ogImageAlt: event?.title ? `${event.title} banner` : undefined,
@@ -85,7 +85,7 @@ export default function EventDetail() {
                 <RefreshCw className="h-4 w-4" />
                 Retry
               </Button>
-              <Button to="/events" variant="secondary" size="sm" className="rounded-full">
+              <Button to="/events/" variant="secondary" size="sm" className="rounded-full">
                 Back to Events
               </Button>
             </div>

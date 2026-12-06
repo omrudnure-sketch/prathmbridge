@@ -21,7 +21,7 @@ export default function Contact() {
       buildBreadcrumbSchema(
         [
           { name: 'Home', path: '/' },
-          { name: 'Contact & Apply', path: '/contact' },
+          { name: 'Contact & Apply', path: '/contact/' },
         ],
         siteUrl
       ),
@@ -40,7 +40,7 @@ export default function Contact() {
     exactTitle: 'Contact PrathmBridge – Program & Admissions Support',
     description:
       'Connect with PrathmBridge by email, phone, or enquiry form for practical technology training guidance, syllabus details, and admissions support.',
-    path: '/contact',
+    path: '/contact/',
     schemas,
   })
 

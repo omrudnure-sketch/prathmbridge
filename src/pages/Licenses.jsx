@@ -32,7 +32,7 @@ export default function Licenses() {
       buildBreadcrumbSchema(
         [
           { name: 'Home', path: '/' },
-          { name: 'Open-Source Licenses', path: '/licenses' },
+          { name: 'Open-Source Licenses', path: '/licenses/' },
         ],
         siteUrl
       ),
@@ -44,7 +44,7 @@ export default function Licenses() {
     exactTitle: 'Open-Source Licenses & Third-Party Notices | PrathmBridge',
     description:
       'Review third-party open-source software licenses, copyright notices, and attribution terms bundled in the PrathmBridge platform.',
-    path: '/licenses',
+    path: '/licenses/',
     schemas,
   })
 
@@ -327,7 +327,7 @@ export default function Licenses() {
               </a>{' '}
               or read our{' '}
               <Link
-                to="/privacy-policy"
+                to="/privacy-policy/"
                 className="font-medium text-[var(--pb-brand-text)] underline underline-offset-4"
               >
                 Privacy Policy

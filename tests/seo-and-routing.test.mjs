@@ -35,8 +35,8 @@ test('SEO metadata isolates admin routes with noindex and excludes them from sit
     },
     'prathmbridge.in'
   )
-  assert.equal(seoWithBareDomain.canonicalUrl, 'https://prathmbridge.in/about')
-  assert.equal(seoWithBareDomain.ogUrl, 'https://prathmbridge.in/about')
+  assert.equal(seoWithBareDomain.canonicalUrl, 'https://prathmbridge.in/about/')
+  assert.equal(seoWithBareDomain.ogUrl, 'https://prathmbridge.in/about/')
 
   const adminSeo = resolvePageSeo({
     exactTitle: 'Admin Dashboard | PrathamBridge',
@@ -59,11 +59,11 @@ test('SEO metadata isolates admin routes with noindex and excludes them from sit
   )
   assert.ok(routes.every((r) => !r.path.startsWith('/admin')))
   assert.equal(STATIC_INDEXABLE_ROUTES.length, 9)
-  assert.ok(routes.some((r) => r.path === '/apply'))
-  assert.ok(routes.some((r) => r.path === '/licenses'))
-  assert.ok(routes.some((r) => r.path === '/events'))
-  assert.ok(routes.some((r) => r.path === '/events/ai-hackathon-2026'))
-  assert.ok(!routes.some((r) => r.path === '/events/secret-draft'))
+  assert.ok(routes.some((r) => r.path === '/apply/'))
+  assert.ok(routes.some((r) => r.path === '/licenses/'))
+  assert.ok(routes.some((r) => r.path === '/events/'))
+  assert.ok(routes.some((r) => r.path === '/events/ai-hackathon-2026/'))
+  assert.ok(!routes.some((r) => r.path === '/events/secret-draft/'))
 
   const eventsCollection = buildEventsCollectionSchemas('https://prathambridge.com', [
     { slug: 'ai-hackathon-2026', title: 'AI Hackathon' },
@@ -85,7 +85,7 @@ test('SEO metadata isolates admin routes with noindex and excludes them from sit
   )
   assert.equal(eventSchema['@type'], 'Event')
   assert.equal(eventSchema.eventAttendanceMode, 'https://schema.org/OnlineEventAttendanceMode')
-  assert.equal(eventSchema.url, 'https://prathambridge.com/events/ai-hackathon-2026')
+  assert.equal(eventSchema.url, 'https://prathambridge.com/events/ai-hackathon-2026/')
 
   const collectionSchemas = buildCoursesCollectionSchemas('https://prathambridge.com', [
     { slug: 'dsa', title: 'DSA', overview: 'Algorithms', skillsGained: ['Big-O'] },
@@ -96,7 +96,7 @@ test('SEO metadata isolates admin routes with noindex and excludes them from sit
     { slug: 'dsa', title: 'DSA', overview: 'Algorithms', skillsGained: ['Big-O'] },
     'https://prathambridge.com'
   )
-  assert.equal(courseSchema.url, 'https://prathambridge.com/courses/dsa')
+  assert.equal(courseSchema.url, 'https://prathambridge.com/courses/dsa/')
 })
 
 test('Generated robots.txt, sitemap.xml, vercel.json, and netlify.toml enforce admin isolation and SPA routing', () => {
@@ -122,17 +122,10 @@ test('Generated robots.txt, sitemap.xml, vercel.json, and netlify.toml enforce a
   assert.match(netlifyToml, /X-Robots-Tag\s*=\s*"noindex, nofollow"/)
 
   const htaccess = fs.readFileSync(path.join(ROOT_DIR, 'public/.htaccess'), 'utf8')
-  assert.match(htaccess, /DirectorySlash\s+Off/i)
   assert.match(htaccess, /RewriteEngine\s+On/i)
-  assert.match(htaccess, /RewriteCond\s+%\{REQUEST_FILENAME\}\s+-f/i)
+  assert.match(htaccess, /RewriteCond\s+%\{REQUEST_FILENAME\}\s+!-f/i)
+  assert.match(htaccess, /RewriteCond\s+%\{REQUEST_FILENAME\}\s+!-d/i)
   assert.match(htaccess, /RewriteRule\s+\.\s+\/index\.html\s+\[L\]/i)
-
-  const gaSrc = fs.readFileSync(
-    path.join(ROOT_DIR, 'src/components/analytics/GoogleAnalytics.jsx'),
-    'utf8'
-  )
-  assert.match(gaSrc, /pathname\.startsWith\('\/admin'\)/)
-  assert.match(gaSrc, /doNotTrack/)
 
   const appSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/App.jsx'), 'utf8')
   for (const route of [
@@ -177,7 +170,7 @@ test('Third-party license notices match public/THIRD-PARTY-LICENSES.txt verbatim
 
   const footerSource = fs.readFileSync(path.join(ROOT_DIR, 'src/components/layout/Footer.jsx'), 'utf8')
   assert.doesNotMatch(footerSource, /THIRD-PARTY-LICENSES\.txt/)
-  assert.match(footerSource, /to="\/licenses"/)
+  assert.match(footerSource, /to="\/licenses\/"/)
 
   const siteContentSource = fs.readFileSync(path.join(ROOT_DIR, 'src/data/siteContent.js'), 'utf8')
   assert.doesNotMatch(siteContentSource, /THIRD-PARTY-LICENSES\.txt|\/licenses/)
@@ -225,7 +218,7 @@ test('Homepage SkillsShowcase tracks match the 5 core course categories cleanly'
   const categoryKeys = SITE_CONTENT.skillsShowcase.domains.map((d) => d.categoryKey)
   assert.deepEqual(categoryKeys, DEFAULT_COURSE_CATEGORIES)
   for (const domain of SITE_CONTENT.skillsShowcase.domains) {
-    assert.ok(domain.recommendedLink?.to?.startsWith('/courses?category='))
+    assert.ok(domain.recommendedLink?.to?.startsWith('/courses/?category='))
     assert.doesNotMatch(domain.title, /Robotics|AI Agents/i)
   }
 })

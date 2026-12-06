@@ -9,7 +9,6 @@ import { AdminAuthProvider } from './context/AdminAuthContext'
 import { MainLayout } from './components/layout/MainLayout'
 import { AdminEntryRedirect } from './components/admin/AdminEntryRedirect'
 import { AdminRouteGuard } from './components/admin/AdminRouteGuard'
-import { GoogleAnalytics } from './components/analytics/GoogleAnalytics'
 import { routeLoaders } from './routes/routeLoaders'
 import Home from './pages/Home'
 
@@ -188,7 +187,6 @@ export function AppContent({
         <EventsSsrContext.Provider value={initialEvents}>
           <CoursesDataProvider initialCourses={initialCourses}>
             <ScrollToTop />
-            <GoogleAnalytics />
             <AppRoutesShell serverPages={serverPages} />
           </CoursesDataProvider>
         </EventsSsrContext.Provider>

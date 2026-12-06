@@ -38,11 +38,11 @@ export const SITE_CONTENT = {
 
   navigation: [
     { label: 'Home', path: '/' },
-    { label: 'About Us', path: '/about' },
-    { label: 'Courses', path: '/courses' },
-    { label: 'Events & Hackathons', path: '/events' },
-    { label: 'Placements', path: '/placements' },
-    { label: 'Contact', path: '/contact' },
+    { label: 'About Us', path: '/about/' },
+    { label: 'Courses', path: '/courses/' },
+    { label: 'Events & Hackathons', path: '/events/' },
+    { label: 'Placements', path: '/placements/' },
+    { label: 'Contact', path: '/contact/' },
   ],
 
   hero: {
@@ -53,8 +53,8 @@ export const SITE_CONTENT = {
     headlineLine2End: 'Tech Career',
     subheadline:
       'At PrathmBridge, you learn by doing. Build real-world skills in AI, software development, data science and robotics through hands-on projects and practical experience.',
-    primaryCta: { label: 'Explore Programs', to: '/courses' },
-    secondaryCta: { label: 'Apply Now', to: '/apply' },
+    primaryCta: { label: 'Explore Programs', to: '/courses/' },
+    secondaryCta: { label: 'Apply Now', to: '/apply/' },
   },
 
   platformShowcase: {
@@ -183,7 +183,7 @@ export const SITE_CONTENT = {
         tools: ['Java FullStack', 'Python FullStack', 'PHP FullStack', '.NET FullStack'],
         recommendedLink: {
           label: 'Explore FullStack Courses',
-          to: '/courses?category=FullStack+Development',
+          to: '/courses/?category=FullStack+Development',
         },
       },
       {
@@ -196,7 +196,7 @@ export const SITE_CONTENT = {
         tools: ['React.js Development', 'Angular Development'],
         recommendedLink: {
           label: 'Explore Frontend Courses',
-          to: '/courses?category=Frontend+Development',
+          to: '/courses/?category=Frontend+Development',
         },
       },
       {
@@ -209,7 +209,7 @@ export const SITE_CONTENT = {
         tools: ['Android Development', 'Flutter Development'],
         recommendedLink: {
           label: 'Explore Mobile Courses',
-          to: '/courses?category=Mobile+Application',
+          to: '/courses/?category=Mobile+Application',
         },
       },
       {
@@ -222,7 +222,7 @@ export const SITE_CONTENT = {
         tools: ['C Programming', 'Core Java', 'DSA', 'RDBMS'],
         recommendedLink: {
           label: 'Explore Basic Courses',
-          to: '/courses?category=Basic+Courses',
+          to: '/courses/?category=Basic+Courses',
         },
       },
       {
@@ -235,7 +235,7 @@ export const SITE_CONTENT = {
         tools: ['Data Science & AI', 'Data Analyst', 'DevOps', 'Cyber Security'],
         recommendedLink: {
           label: 'Explore Specialized Courses',
-          to: '/courses?category=Other+Specialized+Courses',
+          to: '/courses/?category=Other+Specialized+Courses',
         },
       },
     ],
@@ -327,7 +327,7 @@ export const SITE_CONTENT = {
       'Guided role & career pathway clarity',
     ],
     ctaLabel: 'Explore Placement Support',
-    ctaTo: '/placements',
+    ctaTo: '/placements/',
   },
 
   // Strictly non-fabricated: leave empty until verified student testimonials are supplied.
@@ -412,8 +412,8 @@ export const SITE_CONTENT = {
     title: 'Ready to Build Industry-Ready Skills?',
     description:
       'Browse our technical programs or send an enquiry for upcoming batch guidance.',
-    primaryCta: { label: 'Browse All Courses', to: '/courses' },
-    secondaryCta: { label: 'Apply Now', to: '/apply' },
+    primaryCta: { label: 'Browse All Courses', to: '/courses/' },
+    secondaryCta: { label: 'Apply Now', to: '/apply/' },
   },
 
   footer: {
@@ -421,19 +421,19 @@ export const SITE_CONTENT = {
       'Helping college students turn academic knowledge into practical engineering skills and career readiness.',
     quickLinks: [
       { label: 'Home', path: '/' },
-      { label: 'About Us', path: '/about' },
-      { label: 'Courses', path: '/courses' },
-      { label: 'Events & Hackathons', path: '/events' },
-      { label: 'Placements', path: '/placements' },
-      { label: 'Contact Us', path: '/contact' },
-      { label: 'Privacy Policy', path: '/privacy-policy' },
+      { label: 'About Us', path: '/about/' },
+      { label: 'Courses', path: '/courses/' },
+      { label: 'Events & Hackathons', path: '/events/' },
+      { label: 'Placements', path: '/placements/' },
+      { label: 'Contact Us', path: '/contact/' },
+      { label: 'Privacy Policy', path: '/privacy-policy/' },
     ],
     featuredTracks: [
-      { label: 'FullStack Development', path: '/courses?category=FullStack+Development' },
-      { label: 'Frontend Development', path: '/courses?category=Frontend+Development' },
-      { label: 'Mobile Application', path: '/courses?category=Mobile+Application' },
-      { label: 'Basic Courses & DSA', path: '/courses?category=Basic+Courses' },
-      { label: 'AI, Data Science & DevOps', path: '/courses?category=Other+Specialized+Courses' },
+      { label: 'FullStack Development', path: '/courses/?category=FullStack+Development' },
+      { label: 'Frontend Development', path: '/courses/?category=Frontend+Development' },
+      { label: 'Mobile Application', path: '/courses/?category=Mobile+Application' },
+      { label: 'Basic Courses & DSA', path: '/courses/?category=Basic+Courses' },
+      { label: 'AI, Data Science & DevOps', path: '/courses/?category=Other+Specialized+Courses' },
     ],
   },
 }

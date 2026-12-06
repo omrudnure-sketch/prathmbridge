@@ -1,10 +1,6 @@
 # Hostinger Apache / LiteSpeed SPA routing & security headers for PrathmBridge
 Options -Indexes
 
-<IfModule mod_dir.c>
-  DirectorySlash Off
-</IfModule>
-
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -12,19 +8,9 @@ Options -Indexes
   # Do not rewrite direct requests to index.html
   RewriteRule ^index\.html$ - [L]
 
-  # Canonicalize trailing slashes on non-root URLs (/about/ -> /about)
-  RewriteCond %{REQUEST_URI} ^(.+)/$
-  RewriteRule ^(.+)/$ /$1 [R=301,L]
-
-  # Serve existing static files (JS, CSS, WebP images, favicons, robots.txt, sitemap.xml) directly
-  RewriteCond %{REQUEST_FILENAME} -f
-  RewriteRule ^ - [L]
-
-  # Serve prerendered extensionless HTML pages cleanly at canonical URL (/about -> /about.html)
-  RewriteCond %{REQUEST_FILENAME}\.html -f
-  RewriteRule ^(.+)$ /$1.html [L]
-
-  # Route remaining client-side paths (/admin/*, dynamic courses/events, custom 404) to /index.html
+  # Route non-file, non-directory client paths (/admin/*, dynamic slugs, 404) to /index.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . /index.html [L]
 </IfModule>
 

@@ -1,16 +1,20 @@
 # Standard search crawlers allowed across all public HTML and media assets
 User-agent: Googlebot
 Allow: /
+Disallow: /admin
 
 User-agent: Bingbot
 Allow: /
+Disallow: /admin
 
 # AI Search & Citation Assistants (allowed so students find verified curriculum information)
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
 
 # Bulk AI Model-Training Scrapers (restricted to protect original course material)
 User-agent: GPTBot
@@ -30,4 +34,4 @@ Allow: /
 Disallow: /admin
 Disallow: /assets/*.map
 
-# Set VITE_SITE_URL in .env and run npm run build to emit absolute Sitemap URL in dist/robots.txt
+Sitemap: https://prathmbridge.in/sitemap.xml

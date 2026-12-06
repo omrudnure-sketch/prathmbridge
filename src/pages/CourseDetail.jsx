@@ -40,8 +40,8 @@ export default function CourseDetail() {
       buildBreadcrumbSchema(
         [
           { name: 'Home', path: '/' },
-          { name: 'Courses', path: '/courses' },
-          { name: course.title, path: `/courses/${course.slug}` },
+          { name: 'Courses', path: '/courses/' },
+          { name: course.title, path: `/courses/${course.slug}/` },
         ],
         siteUrl
       ),
@@ -56,7 +56,7 @@ export default function CourseDetail() {
     description: loading
       ? 'Explore practical technical curriculum details, modules, and applied engineering projects at PrathmBridge.'
       : buildCourseSeoDescription(course),
-    path: course ? `/courses/${course.slug}` : `/courses/${slug || 'not-found'}`,
+    path: course ? `/courses/${course.slug}/` : `/courses/${slug || 'not-found'}/`,
     noindex: !loading && !course,
     ogImage:
       course?.banner && !course.banner.toLowerCase().endsWith('.svg') ? course.banner : undefined,
@@ -113,7 +113,7 @@ export default function CourseDetail() {
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   Retry
                 </button>
-                <Button to="/courses" variant="secondary" size="md">
+                <Button to="/courses/" variant="secondary" size="md">
                   Back to All Courses
                 </Button>
               </div>
@@ -131,8 +131,8 @@ export default function CourseDetail() {
           badge="404 · Course Unavailable"
           title="We could not find that course."
           description="The link may be outdated or unpublished, or you can browse our full course catalogue."
-          primaryCta={{ label: 'Browse All Courses', to: '/courses' }}
-          secondaryCta={{ label: 'Contact Us', to: '/contact' }}
+          primaryCta={{ label: 'Browse All Courses', to: '/courses/' }}
+          secondaryCta={{ label: 'Contact Us', to: '/contact/' }}
         />
       </PageTransition>
     )
@@ -172,7 +172,7 @@ export default function CourseDetail() {
             className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--pb-muted)]"
           >
             <Link
-              to="/courses"
+              to="/courses/"
               className="inline-flex items-center gap-1 transition-colors hover:text-[var(--pb-ink)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -180,7 +180,7 @@ export default function CourseDetail() {
             </Link>
             <span aria-hidden="true">/</span>
             <Link
-              to={`/courses?category=${encodeURIComponent(course.category)}`}
+              to={`/courses/?category=${encodeURIComponent(course.category)}`}
               className="transition-colors hover:text-[var(--pb-ink)]"
             >
               {course.category}
@@ -354,7 +354,7 @@ export default function CourseDetail() {
 
                   <div className="mt-6 space-y-2.5 border-t border-[var(--pb-border)] pt-5">
                     <Button
-                      to={`/apply?course=${encodeURIComponent(course.title)}`}
+                      to={`/apply/?course=${encodeURIComponent(course.title)}`}
                       variant="primary"
                       size="md"
                       className="w-full whitespace-normal text-center rounded-full sm:px-6 sm:py-3 group"
@@ -365,7 +365,7 @@ export default function CourseDetail() {
                         aria-hidden="true"
                       />
                     </Button>
-                    <Button to="/courses" variant="secondary" size="md" className="w-full rounded-full">
+                    <Button to="/courses/" variant="secondary" size="md" className="w-full rounded-full">
                       Browse All Courses
                     </Button>
                   </div>

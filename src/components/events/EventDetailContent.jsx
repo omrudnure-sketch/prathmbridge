@@ -129,7 +129,7 @@ export function EventDetailContent({ event, isAdminPreview = false, onLightboxOp
       <div className="space-y-5">
         {!isAdminPreview && (
           <Link
-            to="/events"
+            to="/events/"
             className="inline-flex items-center gap-2 text-sm font-medium text-[var(--pb-muted)] transition-colors hover:text-[var(--pb-ink)]"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -604,7 +604,7 @@ export function EventDetailContent({ event, isAdminPreview = false, onLightboxOp
                     ? `Reach the event team directly: ${event.contactInformation}`
                     : 'Questions about participation? Connect with our student team.'}
                 </p>
-                <Button to="/contact" variant="secondary" size="sm" className="mt-4 w-full rounded-full">
+                <Button to="/contact/" variant="secondary" size="sm" className="mt-4 w-full rounded-full">
                   Contact PrathmBridge
                 </Button>
               </div>

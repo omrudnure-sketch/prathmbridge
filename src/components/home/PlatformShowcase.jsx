@@ -114,7 +114,7 @@ export function PlatformShowcase() {
                   </div>
 
                   <Link
-                    to="/courses"
+                    to="/courses/"
                     className="inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-xs font-semibold text-white transition-transform hover:-translate-y-0.5"
                   >
                     <span>Explore Courses</span>

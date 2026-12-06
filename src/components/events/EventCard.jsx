@@ -88,7 +88,7 @@ export function EventCard({ event, variant = 'standard' }) {
 
         <div className="grid gap-6 lg:grid-cols-[1.05fr_1.35fr] lg:items-center">
           <Link
-            to={`/events/${event.slug}`}
+            to={`/events/${event.slug}/`}
             state={{ event }}
             className="block overflow-hidden rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-card-subtle)]"
             aria-label={`View details for ${event.title}`}
@@ -111,7 +111,7 @@ export function EventCard({ event, variant = 'standard' }) {
             </div>
 
             <h3 className="mt-3 font-display text-2xl font-bold tracking-tight text-[var(--pb-ink)] transition-colors group-hover:text-[var(--pb-brand-text)]">
-              <Link to={`/events/${event.slug}`} state={{ event }}>
+              <Link to={`/events/${event.slug}/`} state={{ event }}>
                 {event.title}
               </Link>
             </h3>
@@ -148,7 +148,7 @@ export function EventCard({ event, variant = 'standard' }) {
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Button
-                to={`/events/${event.slug}`}
+                to={`/events/${event.slug}/`}
                 state={{ event }}
                 variant="primary"
                 size="sm"
@@ -178,7 +178,7 @@ export function EventCard({ event, variant = 'standard' }) {
       />
 
       <Link
-        to={`/events/${event.slug}`}
+        to={`/events/${event.slug}/`}
         state={{ event }}
         className="block overflow-hidden rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-card-subtle)]"
         aria-label={`View details for ${event.title}`}
@@ -197,7 +197,7 @@ export function EventCard({ event, variant = 'standard' }) {
         </div>
 
         <h3 className="mt-3 font-display text-lg font-bold tracking-tight text-[var(--pb-ink)] transition-colors group-hover:text-[var(--pb-brand-text)]">
-          <Link to={`/events/${event.slug}`} state={{ event }}>
+          <Link to={`/events/${event.slug}/`} state={{ event }}>
             {event.title}
           </Link>
         </h3>
@@ -280,7 +280,7 @@ export function EventCard({ event, variant = 'standard' }) {
 
       <div className="mt-5 pt-2">
         <Button
-          to={`/events/${event.slug}`}
+          to={`/events/${event.slug}/`}
           state={{ event }}
           variant="secondary"
           size="sm"

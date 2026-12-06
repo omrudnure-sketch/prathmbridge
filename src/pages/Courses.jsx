@@ -39,7 +39,7 @@ export default function Courses() {
         : 'AI, Full Stack & Software Development Courses | PrathmBridge',
     description:
       'Explore AI and Machine Learning courses, Python Full Stack, React.js development, Data Science training, and Robotics & automation programs at PrathmBridge.',
-    path: '/courses',
+    path: '/courses/',
     schemas,
   })
 
@@ -255,7 +255,7 @@ export default function Courses() {
                 No published courses are currently available. Please check back shortly or contact our
                 admissions desk for batch guidance.
               </p>
-              <Button to="/contact" variant="primary" size="md" className="mt-5 rounded-full">
+              <Button to="/contact/" variant="primary" size="md" className="mt-5 rounded-full">
                 Contact Admissions
               </Button>
             </div>
@@ -277,7 +277,7 @@ export default function Courses() {
                   >
                     <div className="flex min-w-0 items-center gap-4">
                       <Link
-                        to={`/courses/${course.slug}`}
+                        to={`/courses/${course.slug}/`}
                         className="hidden h-16 w-28 shrink-0 overflow-hidden rounded-lg border border-[var(--pb-border)] sm:block"
                       >
                         <img
@@ -296,7 +296,7 @@ export default function Courses() {
                         </span>
                         <h3 className="font-display text-lg font-bold text-[var(--pb-ink)]">
                           <Link
-                            to={`/courses/${course.slug}`}
+                            to={`/courses/${course.slug}/`}
                             className="hover:text-[var(--pb-brand-text)]"
                           >
                             {course.title}
@@ -310,7 +310,7 @@ export default function Courses() {
 
                     <div className="flex w-full shrink-0 flex-wrap items-center gap-2.5 sm:w-auto">
                       <Button
-                        to={`/apply?course=${encodeURIComponent(course.title)}`}
+                        to={`/apply/?course=${encodeURIComponent(course.title)}`}
                         variant="primary"
                         size="sm"
                         className="min-w-[116px] flex-1 rounded-full sm:flex-initial"
@@ -318,7 +318,7 @@ export default function Courses() {
                         Enroll Now
                       </Button>
                       <Button
-                        to={`/courses/${course.slug}`}
+                        to={`/courses/${course.slug}/`}
                         variant="secondary"
                         size="sm"
                         className="min-w-[126px] flex-1 rounded-full sm:flex-initial"

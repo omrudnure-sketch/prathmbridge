@@ -134,7 +134,7 @@ export function Footer() {
                   Have questions about courses or upcoming batches? Reach out via our enquiry form.
                 </p>
                 <Link
-                  to="/apply"
+                  to="/apply/"
                   className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#0284C7] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0369A1]"
                 >
                   Submit Enquiry
@@ -150,13 +150,13 @@ export function Footer() {
             © {brand.copyrightYear} {brand.name}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-5">
-            <Link to="/privacy-policy" className="transition-colors hover:text-white">
+            <Link to="/privacy-policy/" className="transition-colors hover:text-white">
               Privacy Policy
             </Link>
-            <Link to="/licenses" className="transition-colors hover:text-white">
+            <Link to="/licenses/" className="transition-colors hover:text-white">
               Open-Source Notices
             </Link>
-            <Link to="/apply" className="transition-colors hover:text-white">
+            <Link to="/apply/" className="transition-colors hover:text-white">
               Admissions &amp; Enquiries
             </Link>
           </div>

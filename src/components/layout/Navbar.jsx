@@ -34,8 +34,10 @@ export function Navbar() {
   })
 
   const isRouteActive = (itemPath) => {
-    if (itemPath === '/') return pathname === '/'
-    return pathname === itemPath || pathname.startsWith(`${itemPath}/`)
+    const cleanCurrent = pathname === '/' ? '/' : pathname.replace(/\/+$/, '') || '/'
+    const cleanItem = itemPath === '/' ? '/' : itemPath.replace(/\/+$/, '') || '/'
+    if (cleanItem === '/') return cleanCurrent === '/'
+    return cleanCurrent === cleanItem || cleanCurrent.startsWith(`${cleanItem}/`)
   }
 
   const activeNavItem = SITE_CONTENT.navigation.find((item) => isRouteActive(item.path))
@@ -132,7 +134,7 @@ export function Navbar() {
         {/* Right Pill CTA */}
         <div className="hidden shrink-0 items-center lg:flex">
           <Button
-            to="/apply"
+            to="/apply/"
             size="md"
             variant="primary"
             className="group rounded-full px-6"
@@ -222,7 +224,7 @@ export function Navbar() {
               })}
               <div className="mt-3 border-t border-[var(--pb-border)] pt-3">
                 <Button
-                  to="/apply"
+                  to="/apply/"
                   onClick={closeMobileMenu}
                   size="md"
                   variant="primary"

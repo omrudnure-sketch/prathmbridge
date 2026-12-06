@@ -47,7 +47,7 @@ export default function Events() {
     exactTitle: 'Student Hackathons & Technology Events | PrathmBridge',
     description:
       'Join student hackathons, AI innovation events, coding workshops, and technology events for students hosted by PrathmBridge.',
-    path: '/events',
+    path: '/events/',
     schemas,
   })
 

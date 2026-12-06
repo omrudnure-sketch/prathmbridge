@@ -208,7 +208,7 @@ export default function Home() {
 
               <div className="mt-6">
                 <Link
-                  to="/about"
+                  to="/about/"
                   className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-[var(--pb-ink)] transition-colors hover:underline"
                 >
                   <span>Learn more about PrathmBridge</span>

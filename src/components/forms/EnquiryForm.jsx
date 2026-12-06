@@ -389,7 +389,7 @@ export function EnquiryForm({ preselectedCourse = '' }) {
           <span>
             I agree to share my enquiry details so PrathmBridge can contact me regarding course
             information, in line with the{' '}
-            <Link to="/privacy-policy" className="font-medium text-[var(--pb-brand-text)] underline">
+            <Link to="/privacy-policy/" className="font-medium text-[var(--pb-brand-text)] underline">
               Privacy Policy
             </Link>
             . <span className={requiredClass}>*</span>

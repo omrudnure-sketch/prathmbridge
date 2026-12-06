@@ -219,12 +219,6 @@ function injectRouteMeta(templateHtml, seo, routePath, initialCourses = null, in
   if (seo.ogUrl) {
     headExtras.push(`<meta property="og:url" content="${escapeHtmlAttr(seo.ogUrl)}" />`)
   }
-  const googleVerification = readEnvValue('VITE_GOOGLE_SITE_VERIFICATION')
-  if (googleVerification) {
-    headExtras.push(
-      `<meta name="google-site-verification" content="${escapeHtmlAttr(googleVerification)}" />`
-    )
-  }
   if (Array.isArray(seo.schemas)) {
     for (const schemaObj of seo.schemas) {
       const safeJson = JSON.stringify(schemaObj).replace(/</g, '\\u003c')
@@ -253,7 +247,10 @@ function buildSitemapXml(routes, siteUrl) {
 
   const entries = routes
     .map((route) => {
-      const loc = `${origin}${route.path === '/' ? '/' : route.path}`
+      const rawPath = String(route.path || '/').trim()
+      const canonicalPath =
+        rawPath === '/' ? '/' : `/${rawPath.replace(/^\/+|\/+$/g, '')}/`.replace(/\/{2,}/g, '/')
+      const loc = `${origin}${canonicalPath}`
       return [
         '  <url>',
         `    <loc>${escapeHtmlText(loc)}</loc>`,
@@ -352,7 +349,7 @@ async function main() {
       outFile = path.join(DIST_DIR, '404.html')
     } else {
       const cleanSegment = routePath.replace(/^\/+|\/+$/g, '')
-      outFile = path.join(DIST_DIR, `${cleanSegment}.html`)
+      outFile = path.join(DIST_DIR, cleanSegment, 'index.html')
     }
 
     fs.mkdirSync(path.dirname(outFile), { recursive: true })

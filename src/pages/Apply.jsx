@@ -18,8 +18,8 @@ export default function Apply() {
       buildBreadcrumbSchema(
         [
           { name: 'Home', path: '/' },
-          { name: 'Courses', path: '/courses' },
-          { name: 'Apply Now', path: '/apply' },
+          { name: 'Courses', path: '/courses/' },
+          { name: 'Apply Now', path: '/apply/' },
         ],
         siteUrl
       ),
@@ -38,7 +38,7 @@ export default function Apply() {
     exactTitle: 'Apply Now & Program Enquiry | PrathmBridge',
     description:
       'Submit your program application or course enquiry to receive upcoming batch schedules, syllabus details, and admissions guidance.',
-    path: '/apply',
+    path: '/apply/',
     schemas,
   })
 

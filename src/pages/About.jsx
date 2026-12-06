@@ -22,7 +22,7 @@ export default function About() {
       buildBreadcrumbSchema(
         [
           { name: 'Home', path: '/' },
-          { name: 'About Us', path: '/about' },
+          { name: 'About Us', path: '/about/' },
         ],
         siteUrl
       ),
@@ -41,7 +41,7 @@ export default function About() {
     exactTitle: 'About PrathmBridge – Project-Based Technical Learning',
     description:
       'Learn how PrathmBridge delivers practical engineering education through project-based technical learning in AI, Full Stack Development, and Data Science.',
-    path: '/about',
+    path: '/about/',
     schemas,
   })
 
@@ -290,7 +290,7 @@ export default function About() {
         eyebrow="Explore Programs"
         title="Want to See How Our Tracks Fit Your Degree Timeline?"
         description={`Browse our ${courses.length || 23} technical programs or send an enquiry to discuss foundational and full-stack learning paths.`}
-        secondaryCta={{ label: 'Contact Us', to: '/contact' }}
+        secondaryCta={{ label: 'Contact Us', to: '/contact/' }}
       />
     </PageTransition>
   )
