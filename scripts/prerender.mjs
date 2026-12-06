@@ -40,11 +40,19 @@ function readEnvValue(varName) {
 }
 
 function readConfiguredSiteUrl() {
-  const cleaned = readEnvValue('VITE_SITE_URL').replace(/\/+$/, '')
-  if (cleaned && !cleaned.includes('yourdomain.com')) {
-    return cleaned
+  const raw = readEnvValue('VITE_SITE_URL')
+  if (!raw || raw.includes('yourdomain.com') || raw.includes('YOUR_PRODUCTION_DOMAIN')) {
+    return ''
   }
-  return ''
+  const withScheme = /^https?:\/\//i.test(raw)
+    ? raw
+    : `${/^(localhost|127\.0\.0\.1)/i.test(raw) ? 'http' : 'https'}://${raw}`
+  try {
+    const parsed = new URL(withScheme)
+    return `${parsed.protocol}//${parsed.host}`.replace(/\/+$/, '')
+  } catch {
+    return ''
+  }
 }
 
 function buildSupabaseHeaders(publishableKey) {
@@ -211,6 +219,12 @@ function injectRouteMeta(templateHtml, seo, routePath, initialCourses = null, in
   if (seo.ogUrl) {
     headExtras.push(`<meta property="og:url" content="${escapeHtmlAttr(seo.ogUrl)}" />`)
   }
+  const googleVerification = readEnvValue('VITE_GOOGLE_SITE_VERIFICATION')
+  if (googleVerification) {
+    headExtras.push(
+      `<meta name="google-site-verification" content="${escapeHtmlAttr(googleVerification)}" />`
+    )
+  }
   if (Array.isArray(seo.schemas)) {
     for (const schemaObj of seo.schemas) {
       const safeJson = JSON.stringify(schemaObj).replace(/</g, '\\u003c')
@@ -233,7 +247,6 @@ function injectRouteMeta(templateHtml, seo, routePath, initialCourses = null, in
 
 function buildSitemapXml(routes, siteUrl) {
   const origin = siteUrl || 'https://YOUR_PRODUCTION_DOMAIN.example'
-  const lastmod = new Date().toISOString().split('T')[0]
   const notice = siteUrl
     ? ''
     : '  <!-- PENDING CLIENT DOMAIN: Set VITE_SITE_URL in .env and rebuild before Search Console submission -->\n'
@@ -244,9 +257,7 @@ function buildSitemapXml(routes, siteUrl) {
       return [
         '  <url>',
         `    <loc>${escapeHtmlText(loc)}</loc>`,
-        `    <lastmod>${lastmod}</lastmod>`,
-        `    <changefreq>${route.changefreq || 'monthly'}</changefreq>`,
-        `    <priority>${route.priority || '0.7'}</priority>`,
+        ...(route.lastmod ? [`    <lastmod>${escapeHtmlText(route.lastmod)}</lastmod>`] : []),
         '  </url>',
       ].join('\n')
     })
@@ -340,8 +351,8 @@ async function main() {
     } else if (routePath === '/404') {
       outFile = path.join(DIST_DIR, '404.html')
     } else {
-      const cleanSegment = routePath.replace(/^\/+/, '')
-      outFile = path.join(DIST_DIR, cleanSegment, 'index.html')
+      const cleanSegment = routePath.replace(/^\/+|\/+$/g, '')
+      outFile = path.join(DIST_DIR, `${cleanSegment}.html`)
     }
 
     fs.mkdirSync(path.dirname(outFile), { recursive: true })

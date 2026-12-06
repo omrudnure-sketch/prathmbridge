@@ -40,9 +40,9 @@ export default function Home() {
   const homeSchemas = useMemo(() => buildHomeSchemas(seoCollector?.siteUrl), [seoCollector?.siteUrl])
 
   useDocumentMeta({
-    exactTitle: 'PrathmBridge | Practical Tech & Engineering Skills',
+    exactTitle: 'PrathmBridge – Practical Tech & Engineering Skills',
     description:
-      'Bridge campus learning and tech careers through applied projects in AI & ML, Software Development, Data Science, Mobile, and Cloud.',
+      'Build industry-relevant skills in AI, Machine Learning, Full Stack Development, Data Science and Robotics with practical projects at PrathmBridge.',
     path: '/',
     schemas: homeSchemas,
   })

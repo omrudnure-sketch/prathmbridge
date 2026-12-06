@@ -1,4 +1,9 @@
 # Hostinger Apache / LiteSpeed SPA routing & security headers for PrathmBridge
+Options -Indexes
+
+<IfModule mod_dir.c>
+  DirectorySlash Off
+</IfModule>
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
@@ -7,12 +12,19 @@
   # Do not rewrite direct requests to index.html
   RewriteRule ^index\.html$ - [L]
 
-  # Serve existing static files (JS, CSS, WebP images, favicons, prerendered HTML) directly
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
+  # Canonicalize trailing slashes on non-root URLs (/about/ -> /about)
+  RewriteCond %{REQUEST_URI} ^(.+)/$
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # Serve existing static files (JS, CSS, WebP images, favicons, robots.txt, sitemap.xml) directly
+  RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
-  # Rewrite all client-side routes (/admin/*, /courses/*, /events/*, etc.) to /index.html
+  # Serve prerendered extensionless HTML pages cleanly at canonical URL (/about -> /about.html)
+  RewriteCond %{REQUEST_FILENAME}\.html -f
+  RewriteRule ^(.+)$ /$1.html [L]
+
+  # Route remaining client-side paths (/admin/*, dynamic courses/events, custom 404) to /index.html
   RewriteRule . /index.html [L]
 </IfModule>
 
@@ -26,7 +38,7 @@
     Header set Cache-Control "public, max-age=0, must-revalidate"
   </FilesMatch>
 
-  <FilesMatch "\.(js|css|webp|png|ico|woff2)$">
+  <FilesMatch "\.(js|css|webp|png|svg|ico|woff2)$">
     Header set Cache-Control "public, max-age=31536000"
   </FilesMatch>
 </IfModule>

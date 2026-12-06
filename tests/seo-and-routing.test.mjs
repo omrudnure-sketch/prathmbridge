@@ -10,6 +10,7 @@ import {
   buildEventsCollectionSchemas,
   buildOrganizationSchema,
   getAllIndexableRoutes,
+  normalizeSiteUrl,
   resolvePageSeo,
 } from '../src/data/seo.js'
 import { DEFAULT_COURSE_CATEGORIES } from '../src/constants/courses.js'
@@ -23,6 +24,20 @@ import {
 const ROOT_DIR = path.resolve(import.meta.dirname, '..')
 
 test('SEO metadata isolates admin routes with noindex and excludes them from sitemap routes', () => {
+  assert.equal(normalizeSiteUrl('prathmbridge.in'), 'https://prathmbridge.in')
+  assert.equal(normalizeSiteUrl('https://prathmbridge.in/'), 'https://prathmbridge.in')
+
+  const seoWithBareDomain = resolvePageSeo(
+    {
+      exactTitle: 'PrathmBridge – Practical Tech & Engineering Skills',
+      description: 'Engineering courses.',
+      path: '/about',
+    },
+    'prathmbridge.in'
+  )
+  assert.equal(seoWithBareDomain.canonicalUrl, 'https://prathmbridge.in/about')
+  assert.equal(seoWithBareDomain.ogUrl, 'https://prathmbridge.in/about')
+
   const adminSeo = resolvePageSeo({
     exactTitle: 'Admin Dashboard | PrathamBridge',
     description: 'Admin panel',
@@ -107,9 +122,17 @@ test('Generated robots.txt, sitemap.xml, vercel.json, and netlify.toml enforce a
   assert.match(netlifyToml, /X-Robots-Tag\s*=\s*"noindex, nofollow"/)
 
   const htaccess = fs.readFileSync(path.join(ROOT_DIR, 'public/.htaccess'), 'utf8')
+  assert.match(htaccess, /DirectorySlash\s+Off/i)
   assert.match(htaccess, /RewriteEngine\s+On/i)
   assert.match(htaccess, /RewriteCond\s+%\{REQUEST_FILENAME\}\s+-f/i)
   assert.match(htaccess, /RewriteRule\s+\.\s+\/index\.html\s+\[L\]/i)
+
+  const gaSrc = fs.readFileSync(
+    path.join(ROOT_DIR, 'src/components/analytics/GoogleAnalytics.jsx'),
+    'utf8'
+  )
+  assert.match(gaSrc, /pathname\.startsWith\('\/admin'\)/)
+  assert.match(gaSrc, /doNotTrack/)
 
   const appSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/App.jsx'), 'utf8')
   for (const route of [

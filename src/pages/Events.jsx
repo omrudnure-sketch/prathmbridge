@@ -44,9 +44,9 @@ export default function Events() {
   )
 
   useDocumentMeta({
-    exactTitle: 'Events, Hackathons & Technical Workshops | PrathmBridge',
+    exactTitle: 'Student Hackathons & Technology Events | PrathmBridge',
     description:
-      'Discover upcoming college hackathons, coding workshops, tech talks, webinars, and hands-on engineering challenges hosted by PrathmBridge.',
+      'Join student hackathons, AI innovation events, coding workshops, and technology events for students hosted by PrathmBridge.',
     path: '/events',
     schemas,
   })

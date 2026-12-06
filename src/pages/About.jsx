@@ -38,9 +38,9 @@ export default function About() {
   )
 
   useDocumentMeta({
-    exactTitle: 'About PrathmBridge | Campus-to-Industry Tech Education',
+    exactTitle: 'About PrathmBridge – Project-Based Technical Learning',
     description:
-      'Learn how PrathmBridge connects college computer science fundamentals with practical software, AI, and data engineering readiness.',
+      'Learn how PrathmBridge delivers practical engineering education through project-based technical learning in AI, Full Stack Development, and Data Science.',
     path: '/about',
     schemas,
   })
@@ -290,6 +290,7 @@ export default function About() {
         eyebrow="Explore Programs"
         title="Want to See How Our Tracks Fit Your Degree Timeline?"
         description={`Browse our ${courses.length || 23} technical programs or send an enquiry to discuss foundational and full-stack learning paths.`}
+        secondaryCta={{ label: 'Contact Us', to: '/contact' }}
       />
     </PageTransition>
   )

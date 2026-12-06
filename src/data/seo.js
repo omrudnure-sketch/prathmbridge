@@ -3,9 +3,20 @@ import { SITE_CONTENT } from './siteContent.js'
 
 export function normalizeSiteUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return ''
-  const trimmed = rawUrl.trim().replace(/\/+$/, '')
-  if (!trimmed || trimmed.includes('yourdomain.com')) return ''
-  return trimmed
+  let cleaned = rawUrl.trim().replace(/\/+$/, '')
+  if (!cleaned || cleaned.includes('yourdomain.com') || cleaned.includes('YOUR_PRODUCTION_DOMAIN')) {
+    return ''
+  }
+  if (!/^https?:\/\//i.test(cleaned)) {
+    const isLocal = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(cleaned)
+    cleaned = `${isLocal ? 'http' : 'https'}://${cleaned}`
+  }
+  try {
+    const parsed = new URL(cleaned)
+    return `${parsed.protocol}//${parsed.host}`.replace(/\/+$/, '')
+  } catch {
+    return ''
+  }
 }
 
 export function getConfiguredSiteUrl(overrideSiteUrl) {
@@ -151,14 +162,24 @@ export function buildCourseSchema(course, siteUrl) {
   }
 
   const courseUrl = buildAbsoluteUrl(siteUrl, `/courses/${course.slug}`)
+  const bannerImage = course.bannerImage || course.courseImage || ''
+  const isRasterImage =
+    typeof bannerImage === 'string' && bannerImage && !bannerImage.toLowerCase().endsWith('.svg')
+
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Course',
     name: course.title,
-    description: course.overview,
+    description: course.overview || course.shortDescription,
     provider,
     educationalLevel: 'College students & fresh graduates',
     teaches: course.skillsGained,
+  }
+
+  if (isRasterImage) {
+    schema.image = bannerImage.startsWith('/')
+      ? buildAbsoluteUrl(siteUrl, bannerImage) || bannerImage
+      : bannerImage
   }
 
   if (courseUrl) {
@@ -361,31 +382,46 @@ export function resolvePageSeo(
 }
 
 export const STATIC_INDEXABLE_ROUTES = [
-  { path: '/', priority: '1.0', changefreq: 'weekly' },
-  { path: '/courses', priority: '0.9', changefreq: 'weekly' },
-  { path: '/events', priority: '0.85', changefreq: 'weekly' },
-  { path: '/about', priority: '0.8', changefreq: 'monthly' },
-  { path: '/placements', priority: '0.8', changefreq: 'monthly' },
-  { path: '/apply', priority: '0.9', changefreq: 'weekly' },
-  { path: '/contact', priority: '0.8', changefreq: 'monthly' },
-  { path: '/privacy-policy', priority: '0.4', changefreq: 'yearly' },
-  { path: '/licenses', priority: '0.3', changefreq: 'yearly' },
+  { path: '/' },
+  { path: '/courses' },
+  { path: '/events' },
+  { path: '/about' },
+  { path: '/placements' },
+  { path: '/apply' },
+  { path: '/contact' },
+  { path: '/privacy-policy' },
+  { path: '/licenses' },
 ]
 
+function formatSitemapLastmod(rawDate) {
+  if (!rawDate) return null
+  const date = new Date(rawDate)
+  if (Number.isNaN(date.getTime())) return null
+  return date.toISOString().split('T')[0]
+}
+
 export function getAllIndexableRoutes(courses = [], events = []) {
-  const dynamicCourseRoutes = (courses || []).map((course) => ({
-    path: `/courses/${course.slug}`,
-    priority: '0.7',
-    changefreq: 'monthly',
-  }))
+  const dynamicCourseRoutes = (courses || [])
+    .filter((course) => course && course.slug && course.status !== 'draft')
+    .map((course) => {
+      const lastmod = formatSitemapLastmod(
+        course.updatedAt || course.updated_at || course.createdAt || course.created_at
+      )
+      return {
+        path: `/courses/${course.slug}`,
+        ...(lastmod ? { lastmod } : {}),
+      }
+    })
 
   const dynamicEventRoutes = (events || [])
     .filter((ev) => ev && ev.slug && ev.status !== 'Draft')
-    .map((ev) => ({
-      path: `/events/${ev.slug}`,
-      priority: '0.75',
-      changefreq: 'weekly',
-    }))
+    .map((ev) => {
+      const lastmod = formatSitemapLastmod(ev.updatedAt || ev.updated_at || ev.createdAt || ev.created_at)
+      return {
+        path: `/events/${ev.slug}`,
+        ...(lastmod ? { lastmod } : {}),
+      }
+    })
 
   return [...STATIC_INDEXABLE_ROUTES, ...dynamicCourseRoutes, ...dynamicEventRoutes]
 }

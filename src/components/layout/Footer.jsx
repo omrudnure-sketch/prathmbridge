@@ -32,9 +32,9 @@ export function Footer() {
 
           {/* Quick Links */}
           <div className="lg:col-span-2">
-            <h3 className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-white">
+            <h2 className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-white">
               Quick Links
-            </h3>
+            </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
               {footer.quickLinks.map((link) => (
                 <li key={link.path}>
@@ -51,9 +51,9 @@ export function Footer() {
 
           {/* Course Categories */}
           <div className="lg:col-span-3">
-            <h3 className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-white">
+            <h2 className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-white">
               Program Tracks
-            </h3>
+            </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
               {footer.featuredTracks.map((track) => (
                 <li key={track.label}>
@@ -72,9 +72,9 @@ export function Footer() {
           <div className="lg:col-span-3">
             {hasDirectContact ? (
               <>
-                <h3 className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-white">
+                <h2 className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-white">
                   Contact
-                </h3>
+                </h2>
                 <ul className="mt-4 space-y-3 text-sm">
                   {contact.email && (
                     <li className="flex items-start gap-2.5">
@@ -127,9 +127,9 @@ export function Footer() {
               </>
             ) : (
               <>
-                <h3 className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-white">
+                <h2 className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-white">
                   Admissions &amp; Enquiries
-                </h3>
+                </h2>
                 <p className="mt-4 text-sm leading-relaxed text-slate-300">
                   Have questions about courses or upcoming batches? Reach out via our enquiry form.
                 </p>

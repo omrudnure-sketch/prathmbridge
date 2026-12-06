@@ -37,9 +37,9 @@ export default function Contact() {
   )
 
   useDocumentMeta({
-    exactTitle: 'Admissions & Program Enquiry Desk | PrathmBridge',
+    exactTitle: 'Contact PrathmBridge – Program & Admissions Support',
     description:
-      'Submit a program enquiry to PrathmBridge for batch schedules, prerequisites, and track guidance across our technical engineering courses.',
+      'Connect with PrathmBridge by email, phone, or enquiry form for practical technology training guidance, syllabus details, and admissions support.',
     path: '/contact',
     schemas,
   })

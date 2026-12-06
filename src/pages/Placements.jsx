@@ -33,9 +33,9 @@ export default function Placements() {
   )
 
   useDocumentMeta({
-    exactTitle: 'Career Preparation & Placement Support | PrathmBridge',
+    exactTitle: 'Placements, Career & Technical Interview Prep | PrathmBridge',
     description:
-      'See how PrathmBridge prepares college students for engineering interviews via DSA drills, GitHub project reviews, and mock interviews.',
+      'Explore technical interview preparation, career preparation workflows, and student placement stories shared directly by PrathmBridge.',
     path: '/placements',
     schemas,
   })
@@ -150,6 +150,8 @@ export default function Placements() {
                         <img
                           src={placement.photoUrl}
                           alt={placement.name}
+                          width={640}
+                          height={480}
                           loading="lazy"
                           decoding="async"
                           className="h-full w-full object-cover"

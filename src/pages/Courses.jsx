@@ -35,10 +35,10 @@ export default function Courses() {
   useDocumentMeta({
     exactTitle:
       courses.length > 0
-        ? `${courses.length} Technical Courses & Career Tracks | PrathmBridge`
-        : 'Technical Courses & Career Tracks | PrathmBridge',
+        ? `${courses.length} AI, Full Stack & Software Courses | PrathmBridge`
+        : 'AI, Full Stack & Software Development Courses | PrathmBridge',
     description:
-      'Explore industry-focused programs across FullStack, Frontend, Mobile, Basic CS, AI, Data Science, DevOps, Cyber Security, and UI/UX.',
+      'Explore AI and Machine Learning courses, Python Full Stack, React.js development, Data Science training, and Robotics & automation programs at PrathmBridge.',
     path: '/courses',
     schemas,
   })
